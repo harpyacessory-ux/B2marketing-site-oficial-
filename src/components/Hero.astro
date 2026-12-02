@@ -43,11 +43,11 @@ import { whatsappLink } from '../data/site'
 
     <div class="wrap flex flex-1 items-center py-16 md:py-24 lg:py-16">
       <div class="max-w-4xl">
-        <p class="eyebrow text-[0.8rem] tracking-[0.2em] text-azure md:text-[0.95rem]">{hero.eyebrow}</p>
+        <p class="eyebrow text-[0.8rem] tracking-[0.2em] md:text-[0.95rem]">{hero.eyebrow}</p>
         <h1
           class="mt-6 text-[clamp(2.5rem,11vw,4.5rem)] leading-[1] font-bold tracking-[-0.035em] [font-stretch:100%] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]"
         >
-          Sua indústria na <span class="block text-azure">próxima cotação.</span>
+          Sua indústria na <span class="text-gradient -mb-[0.12em] block pb-[0.12em]">próxima cotação.</span>
         </h1>
         <p
           class="mt-7 max-w-[36rem] text-lg leading-relaxed text-white/75 md:text-[1.4rem] md:leading-[1.45]"
@@ -96,7 +96,7 @@ import { whatsappLink } from '../data/site'
                 href="#servicos"
                 class="inline-flex items-center gap-3 text-[1.05rem] font-medium whitespace-nowrap text-white/90 transition-colors hover:text-neon"
               >
-                <Icon name={item.icon} class="size-[1.35rem] shrink-0 text-azure" />
+                <Icon name={item.icon} class="size-[1.35rem] shrink-0 text-mint" />
                 {item.label}
               </a>
             </li>
@@ -171,14 +171,14 @@ import { whatsappLink } from '../data/site'
       mask-composite: intersect;
     }
 
-    /* Marcas em "+" de desenho técnico. */
+    /* Marcas em "+" de desenho técnico, no verde da marca. */
     .hero-cross {
       width: 2.75rem;
       height: 2.75rem;
       translate: -50% -50%;
       background:
-        linear-gradient(rgb(46 155 255 / 0.55), rgb(46 155 255 / 0.55)) center / 1px 100% no-repeat,
-        linear-gradient(rgb(46 155 255 / 0.55), rgb(46 155 255 / 0.55)) center / 100% 1px no-repeat;
+        linear-gradient(rgb(62 230 168 / 0.6), rgb(62 230 168 / 0.6)) center / 1px 100% no-repeat,
+        linear-gradient(rgb(62 230 168 / 0.6), rgb(62 230 168 / 0.6)) center / 100% 1px no-repeat;
     }
 
     .hero-cross-top {

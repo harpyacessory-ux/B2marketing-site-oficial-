@@ -20,7 +20,7 @@ import { definition } from '../data/content'
         {
           definition.pillars.map((pillar, i) => (
             <li class="rounded-2xl border border-line bg-surface p-5">
-              <span class="text-sm font-bold tracking-widest text-brand">
+              <span class="text-sm font-bold tracking-widest text-green-deep">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <h3 class="mt-2 text-xl font-bold">{pillar.title}</h3>
@@ -38,7 +38,7 @@ import { definition } from '../data/content'
 
     <div class="relative">
       <div
-        class="absolute -inset-3 -z-10 rounded-[1.75rem] bg-gradient-to-br from-brand/25 to-transparent blur-xl"
+        class="absolute -inset-3 -z-10 rounded-[1.75rem] bg-gradient-to-br from-brand/25 to-green/25 blur-xl"
         aria-hidden="true"
       >
       </div>

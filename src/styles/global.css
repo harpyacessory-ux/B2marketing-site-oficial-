@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 
-/* Identidade B2 Marketing Industrial: azul-marinho com destaque azul neon. */
+/*
+  Identidade B2 Marketing Industrial: azul-marinho com azul e verde-esmeralda.
+  Azul é a cor de ação (botões, links). Verde é a cor de destaque (chamadas,
+  ícones, marcas de ✓, números). O degradê azul→verde é a assinatura.
+*/
 @theme {
   --color-navy-950: #050d1a;
   --color-navy-900: #0b1729;
@@ -11,6 +15,9 @@
   --color-neon: #2e9bff;
   --color-glow: #4fb6ff;
   --color-azure: #2b7bff;
+  --color-green: #10c48a; /* verde de destaque */
+  --color-mint: #3ee6a8; /* verde claro, para fundos escuros */
+  --color-green-deep: #047a55; /* verde para texto sobre fundo claro (contraste AA) */
   --color-ink: #0b1729;
   --color-ink-soft: #44546a;
   --color-mist: #8fa3bd;
@@ -126,22 +133,30 @@
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--color-brand);
+    color: var(--color-green-deep);
 
     &::before {
       content: '';
       width: 1.5rem;
       height: 2px;
-      background: currentColor;
-      box-shadow: 0 0 10px currentColor;
+      background: linear-gradient(90deg, var(--color-brand), var(--color-green));
+      box-shadow: 0 0 10px rgb(16 196 138 / 0.5);
     }
   }
 
   .on-dark .eyebrow {
-    color: var(--color-neon);
+    color: var(--color-mint);
   }
 
-  /* Fundo escuro do hero e das seções navy: brilho azul e grade técnica. */
+  /* Destaque com o degradê azul→verde da marca, para texto sobre fundo escuro. */
+  .text-gradient {
+    background-image: linear-gradient(90deg, var(--color-azure) 0%, #22d39a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Fundo escuro do hero e das seções navy: brilho azul e verde e grade técnica. */
   .tech-bg {
     position: relative;
     isolation: isolate;
@@ -164,13 +179,10 @@
       position: absolute;
       inset: 0;
       z-index: -1;
-      background: radial-gradient(50% 55% at 78% 28%, rgb(10 108 255 / 0.28), transparent 70%);
+      background:
+        radial-gradient(50% 55% at 78% 28%, rgb(10 108 255 / 0.28), transparent 70%),
+        radial-gradient(40% 45% at 12% 92%, rgb(16 196 138 / 0.16), transparent 70%);
     }
-  }
-
-  .neon-text {
-    color: var(--color-neon);
-    text-shadow: 0 0 24px rgb(46 155 255 / 0.45);
   }
 
   .field {
