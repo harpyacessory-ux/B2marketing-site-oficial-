@@ -5,11 +5,18 @@ import logo from '../assets/logo-b2.png'
 import { nav, site } from '../data/site'
 ---
 
-<header class="sticky top-0 z-40 border-b border-white/8 bg-navy-950/90 backdrop-blur-md">
-  <div class="wrap flex h-[4.5rem] items-center justify-between gap-6">
-    <a href="#inicio" class="flex items-center gap-3" aria-label={`${site.name}, início`}>
+<!--
+  Transparente sobre o hero; ganha fundo ao rolar a página ou abrir o menu.
+  A altura (h-18 / lg:h-20) é a mesma que o Hero reserva no topo.
+-->
+<header
+  class="fixed inset-x-0 top-0 z-40 border-b border-transparent transition-colors duration-300 data-[open]:border-white/8 data-[open]:bg-navy-950 data-[scrolled]:border-white/8 data-[scrolled]:bg-navy-950/92 data-[scrolled]:backdrop-blur-md"
+  data-header
+>
+  <div class="wrap grid h-18 grid-cols-[1fr_auto] items-center gap-4 lg:h-20 lg:grid-cols-[1fr_auto_1fr]">
+    <a href="#inicio" class="flex items-center gap-3 justify-self-start" aria-label={`${site.name}, início`}>
       <Image src={logo} alt="" width={44} height={44} densities={[1, 2]} class="size-11" />
-      <span class="leading-none text-white">
+      <span class="leading-none whitespace-nowrap text-white">
         <span class="block text-lg font-bold [font-stretch:115%]">B2</span>
         <span class="block text-[0.68rem] font-semibold tracking-[0.18em] text-mist uppercase"
           >Marketing Industrial</span
@@ -18,13 +25,13 @@ import { nav, site } from '../data/site'
     </a>
 
     <nav class="hidden lg:block" aria-label="Principal">
-      <ul class="flex items-center gap-8">
+      <ul class="flex items-center rounded-full border border-white/10 bg-white/[0.03] p-1.5 backdrop-blur-sm">
         {
           nav.map((item) => (
             <li>
               <a
                 href={item.href}
-                class="text-[0.95rem] font-medium text-white/80 transition-colors hover:text-white"
+                class="block rounded-full px-3 py-2 text-[0.95rem] font-semibold text-white/60 transition-colors hover:bg-white/6 hover:text-white xl:px-5"
               >
                 {item.label}
               </a>
@@ -34,33 +41,28 @@ import { nav, site } from '../data/site'
       </ul>
     </nav>
 
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-3 justify-self-end">
       <a
         href="#contato"
-        class="btn hidden min-h-11 rounded-md border border-white/30 bg-white/5 px-5 py-2.5 text-sm text-white hover:border-neon hover:bg-neon/10 sm:inline-flex"
+        class="hidden min-h-12 items-center rounded-full border border-neon/55 bg-navy-800/90 px-6 text-[0.95rem] font-semibold text-white shadow-[0_0_24px_-8px_rgb(46_155_255/0.5)] transition-colors hover:border-neon hover:bg-navy-700 sm:inline-flex"
         data-cta="header-diagnostico"
       >
         Agendar diagnóstico
       </a>
       <button
         type="button"
-        class="inline-flex size-11 items-center justify-center rounded-lg text-white hover:bg-white/10 lg:hidden"
+        class="inline-flex size-11 items-center justify-center rounded-full text-white hover:bg-white/10 lg:hidden"
         aria-controls="menu-mobile"
         aria-expanded="false"
         aria-label="Abrir menu"
         data-menu-toggle
       >
-        <Icon name="menu" class="size-6" />
+        <Icon name="menu" class="size-6" strokeWidth={2} />
       </button>
     </div>
   </div>
 
-  <nav
-    id="menu-mobile"
-    class="hidden border-t border-white/8 bg-navy-950 lg:hidden"
-    aria-label="Menu"
-    data-menu
-  >
+  <nav id="menu-mobile" class="hidden border-t border-white/8 lg:hidden" aria-label="Menu" data-menu>
     <ul class="wrap flex flex-col py-3">
       {
         nav.map((item) => (
@@ -76,7 +78,7 @@ import { nav, site } from '../data/site'
         ))
       }
       <li class="pt-2 pb-3 sm:hidden">
-        <a href="#contato" class="btn btn-primary w-full" data-cta="menu-diagnostico" data-menu-link>
+        <a href="#contato" class="btn btn-primary w-full rounded-full" data-cta="menu-diagnostico" data-menu-link>
           Agendar diagnóstico
         </a>
       </li>
@@ -85,12 +87,20 @@ import { nav, site } from '../data/site'
 </header>
 
 <script>
+  const header = document.querySelector<HTMLElement>('[data-header]')
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]')
   const menu = document.querySelector<HTMLElement>('[data-menu]')
+
+  function onScroll() {
+    header?.toggleAttribute('data-scrolled', window.scrollY > 8)
+  }
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
 
   function setOpen(open: boolean) {
     if (!toggle || !menu) return
     menu.classList.toggle('hidden', !open)
+    header?.toggleAttribute('data-open', open)
     toggle.setAttribute('aria-expanded', String(open))
     toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu')
   }
