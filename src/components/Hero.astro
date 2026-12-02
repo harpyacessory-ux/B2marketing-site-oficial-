@@ -1,69 +1,95 @@
 ---
 import { Image } from 'astro:assets'
 import Icon from './Icon.astro'
-import heroImage from '../assets/hero.jpg'
+import heroImage from '../assets/hero.webp'
 import { hero } from '../data/content'
 import { whatsappLink } from '../data/site'
 ---
 
-<section id="inicio" class="on-dark relative isolate overflow-hidden bg-navy-950 text-white">
-  <Image
-    src={heroImage}
-    alt=""
-    widths={[800, 1280, 1600]}
-    sizes="100vw"
-    loading="eager"
-    fetchpriority="high"
-    class="absolute inset-0 -z-20 size-full object-cover object-[70%_center]"
-  />
+<section
+  id="inicio"
+  class="on-dark relative isolate flex flex-col overflow-hidden bg-navy-950 text-white lg:min-h-[min(calc(100svh-4.5rem),62rem)]"
+>
+  <!-- Em telas largas a foto começa onde começa o conteúdo, para a engrenagem não ficar sob o título. -->
   <div
-    class="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950 via-navy-950/88 to-navy-950/45"
+    class="absolute inset-0 -z-20 lg:left-[max(0px,calc((100%-var(--container-page))/2))]"
+    aria-hidden="true"
+  >
+    <Image
+      src={heroImage}
+      alt=""
+      widths={[800, 1280, heroImage.width]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="size-full object-cover object-[78%_center] lg:object-[65%_75%] lg:[mask-image:linear-gradient(to_right,transparent,#000_20%)]"
+    />
+  </div>
+  <!-- Escurece o lado do texto e deixa a engrenagem à mostra à direita. -->
+  <div
+    class="absolute inset-0 -z-10 bg-navy-950/80 lg:bg-transparent lg:bg-gradient-to-r lg:from-navy-950 lg:from-10% lg:via-navy-950/75 lg:via-40% lg:to-transparent lg:to-70%"
     aria-hidden="true"
   >
   </div>
   <div
-    class="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-navy-950 to-transparent"
+    class="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-navy-950/90 to-transparent"
     aria-hidden="true"
   >
   </div>
 
-  <div class="wrap pt-20 pb-24 md:pt-28 md:pb-32">
-    <div class="max-w-3xl">
+  <div class="wrap flex flex-1 items-center py-20 md:py-28 lg:py-24">
+    <div class="max-w-4xl">
       <p class="eyebrow">{hero.eyebrow}</p>
-      <h1 class="mt-6 text-[2.35rem] leading-[1.08] font-extrabold sm:text-5xl lg:text-[3.6rem]">
-        Marketing digital com quem é <span class="neon-text">especialista</span> no mercado industrial
+      <h1
+        class="mt-7 text-[clamp(2.5rem,11vw,4.5rem)] leading-[1] font-bold tracking-[-0.035em] [font-stretch:100%] lg:text-[clamp(4rem,6.2vw,6.5rem)]"
+      >
+        Sua indústria na <span class="block text-azure">próxima cotação.</span>
       </h1>
-      <p class="mt-6 max-w-2xl text-lg leading-relaxed text-white/80 md:text-xl">{hero.lead}</p>
+      <p class="mt-8 max-w-[38rem] text-lg leading-relaxed text-white/80 md:text-[1.375rem] md:leading-normal">
+        {hero.lead}
+      </p>
 
-      <div class="mt-9 flex flex-col gap-3 sm:flex-row">
-        <a href="#contato" class="btn btn-primary" data-cta="hero-diagnostico">
+      <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+        <a
+          href="#contato"
+          class="btn btn-primary min-h-[3.4rem] rounded-md border border-white/20 px-6 text-[1.05rem]"
+          data-cta="hero-diagnostico"
+        >
+          <Icon name="calendar" class="size-5" />
           Agendar diagnóstico
-          <Icon name="arrow" class="size-4.5" strokeWidth={2.25} />
         </a>
         <a
           href={whatsappLink()}
           target="_blank"
           rel="noopener"
-          class="btn btn-ghost"
+          class="btn min-h-[3.4rem] px-3 text-[1.05rem] font-medium text-white hover:text-neon"
           data-cta="hero-whatsapp"
         >
-          <Icon name="message" class="size-4.5" strokeWidth={2} />
+          <Icon name="message" class="size-5" />
           Falar pelo WhatsApp
         </a>
       </div>
     </div>
+  </div>
 
-    <div class="mt-14 flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:gap-6">
-      <p class="shrink-0 font-semibold tracking-[0.14em] text-mist uppercase">Especialidades</p>
-      <ul class="flex flex-wrap gap-2">
+  <div class="border-t border-white/12 bg-navy-900">
+    <div class="wrap flex flex-col gap-4 py-7 xl:flex-row xl:items-center xl:gap-20 xl:py-8">
+      <p class="shrink-0 text-xs font-semibold tracking-[0.2em] text-mist uppercase">Especialidades</p>
+      <ul class="flex flex-wrap gap-x-8 gap-y-3 xl:flex-1 xl:flex-nowrap">
         {
-          hero.specialties.map((item) => (
-            <li>
+          hero.specialties.map((item, i) => (
+            <li class="flex items-center xl:flex-auto xl:first:flex-none">
+              {i > 0 && (
+                <span class="hidden min-w-10 flex-1 justify-center xl:flex" aria-hidden="true">
+                  <span class="h-6 w-px bg-white/12" />
+                </span>
+              )}
               <a
                 href="#servicos"
-                class="inline-flex rounded-full border border-white/15 bg-navy-950/50 px-3.5 py-1.5 font-medium text-white/90 backdrop-blur transition-colors hover:border-neon hover:text-neon"
+                class="inline-flex items-center gap-2.5 text-[1.05rem] font-medium whitespace-nowrap text-white/90 transition-colors hover:text-neon"
               >
-                {item}
+                <Icon name={item.icon} class="size-5 shrink-0 text-azure" />
+                {item.label}
               </a>
             </li>
           ))

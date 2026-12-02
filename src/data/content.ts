@@ -5,10 +5,15 @@ import type { IconName } from './icons'
 
 // 1. Hero
 export const hero = {
-  eyebrow: 'Marketing digital B2B industrial',
-  // site antigo
-  lead: 'Gere novas oportunidades de negócio com leads qualificados, aumente o número de reuniões e visitas comerciais com um processo de vendas e marketing estruturado e posicione sua empresa como referência técnica no digital.',
-  specialties: ['Google e Meta Ads', 'Social Selling', 'RD Station CRM', 'Landing pages', 'Conteúdo técnico'],
+  eyebrow: 'Marketing industrial B2B',
+  lead: 'Com mídia paga e conteúdo técnico, a B2 conecta sua empresa a quem especifica e compra soluções industriais.',
+  specialties: [
+    { label: 'Google e Meta Ads', icon: 'click' },
+    { label: 'Social Selling', icon: 'messages' },
+    { label: 'RD Station CRM', icon: 'contact' },
+    { label: 'Landing pages', icon: 'layout' },
+    { label: 'Conteúdo técnico', icon: 'file' },
+  ] satisfies { label: string; icon: IconName }[],
 }
 
 // 2. O que é marketing industrial + pilares
