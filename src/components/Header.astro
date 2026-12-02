@@ -8,7 +8,7 @@ import { nav, site } from '../data/site'
 <!--
   Cabeçalho flutuante. Nos primeiros 200px de rolagem ele se contrai numa cápsula
   de vidro escuro: o logo fica só com o símbolo, a cápsula do menu se dissolve e o
-  botão fica sólido. Rolando para baixo ele se esconde; rolando para cima, volta.
+  botão fica sólido. Ele continua visível no resto da página.
   O script define --p (0 no topo, 1 depois de 200px) e o CSS abaixo interpola tudo.
 -->
 <header class="site-header fixed inset-x-0 top-0 z-40 px-3 pt-3 lg:px-0 lg:pt-5" data-header>
@@ -94,12 +94,6 @@ import { nav, site } from '../data/site'
   .site-header {
     --p: 0; /* progresso da contração: 0 no topo, 1 após 200px */
     --q: 0; /* mesmo progresso, só que mais rápido: comanda o logo */
-    transition: transform 0.25s ease-out;
-  }
-
-  .site-header[data-hidden] {
-    transform: translateY(-150%);
-    transition-timing-function: ease-in;
   }
 
   /* No celular a cápsula já nasce com fundo; o efeito só reforça o vidro. */
@@ -195,7 +189,6 @@ import { nav, site } from '../data/site'
   let target = 0
   let frame = 0
   let lastTime = 0
-  let lastY = window.scrollY
   let menuOpen = false
 
   function render() {
@@ -218,13 +211,8 @@ import { nav, site } from '../data/site'
     render()
   }
 
-  function setHidden(hidden: boolean) {
-    header?.toggleAttribute('data-hidden', hidden)
-  }
-
   function onScroll() {
-    const y = window.scrollY
-    target = Math.min(1, Math.max(0, y / RANGE))
+    target = Math.min(1, Math.max(0, window.scrollY / RANGE))
     if (reduceMotion) {
       current = target
       render()
@@ -232,19 +220,12 @@ import { nav, site } from '../data/site'
       lastTime = performance.now()
       frame = requestAnimationFrame(tick)
     }
-
-    // Esconde ao descer depois de 400px; reaparece ao subir ou perto do topo.
-    if (y <= 300 || y < lastY) setHidden(false)
-    else if (y > 400 && y > lastY && !menuOpen) setHidden(true)
-    lastY = y
   }
 
   // Estado inicial sem animação (a página pode abrir já rolada).
   target = current = Math.min(1, Math.max(0, window.scrollY / RANGE))
   render()
   window.addEventListener('scroll', onScroll, { passive: true })
-  // Quem navega pelo teclado nunca fica com o foco num cabeçalho escondido.
-  header?.addEventListener('focusin', () => setHidden(false))
 
   function setOpen(open: boolean) {
     if (!toggle || !menu) return
