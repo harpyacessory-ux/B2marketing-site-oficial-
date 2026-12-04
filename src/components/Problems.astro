@@ -1,50 +1,320 @@
 ---
+import { Image } from 'astro:assets'
 import Icon from './Icon.astro'
-import SectionHeader from './SectionHeader.astro'
+import factory from '../assets/fabrica-crepusculo.webp'
 import { problems } from '../data/content'
+
+/*
+  Traçado da faixa de luz azul/verde da foto. As coordenadas são da imagem original
+  (1942×809); o recorte usado no site começa em y=90, por isso o viewBox é "0 90 1942 650".
+*/
+const stream =
+  'M890,534 C960,520 1060,506 1160,496 C1260,486 1336,477 1382,462 C1418,449 1414,428 1372,418 C1326,408 1282,405 1288,393 C1296,380 1360,373 1455,371'
+
+const pulses = [
+  { color: '#3b9bff', delay: 0 },
+  { color: '#3ee6a8', delay: 1.6 },
+]
+
+// Brilho que "respira" atrás dos dois ícones flutuantes da foto (lupa e alvo).
+const beacons = [
+  { cx: 480, cy: 192, color: '#3b9bff', delay: 0 },
+  { cx: 1738, cy: 215, color: '#3ee6a8', delay: 1.5 },
+]
 ---
 
-<section class="tech-bg py-20 text-white md:py-28">
+<section class="tech-bg relative isolate overflow-hidden py-20 text-white md:py-24">
+  <!-- Luzes de fundo: verde no canto superior direito e azul à esquerda. -->
+  <div
+    class="absolute -top-40 -right-40 -z-10 size-[34rem] rounded-full bg-mint/12 blur-3xl"
+    aria-hidden="true"
+  >
+  </div>
+  <div
+    class="absolute top-1/2 -left-56 -z-10 size-[30rem] rounded-full bg-brand/15 blur-3xl"
+    aria-hidden="true"
+  >
+  </div>
+
   <div class="wrap">
-    <SectionHeader dark eyebrow={problems.eyebrow} title={problems.title} />
-
-    <div class="mt-14 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-      <ul class="grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10">
-        {
-          problems.items.map((item) => (
-            <li class="flex gap-4 bg-navy-900 p-6">
-              <Icon name="xcircle" class="mt-0.5 size-6 shrink-0 text-[#ff6b6b]" />
-              <div>
-                <h3 class="text-lg font-bold">{item.title}</h3>
-                <p class="mt-1.5 leading-relaxed text-mist">{item.text}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-
-      <div
-        class="flex flex-col justify-between rounded-2xl border border-neon/50 bg-navy-800/80 p-8 shadow-[0_0_60px_-20px_rgb(46_155_255/0.7)]"
+    <header class="on-dark max-w-5xl">
+      <p class="eyebrow">{problems.eyebrow}</p>
+      <h2
+        class="mt-5 text-[2.2rem] leading-[1.05] font-bold tracking-[-0.03em] md:text-[3rem] xl:text-[3.4rem]"
       >
-        <div>
-          <p class="text-xs font-bold tracking-[0.16em] text-mint uppercase">{problems.label}</p>
-          <p class="mt-5 text-2xl leading-snug font-semibold">{problems.closing}</p>
-          <ul class="mt-8 space-y-3 text-white/85">
+        {problems.titleLead} <span class="text-gradient">{problems.titleHighlight}</span>
+      </h2>
+    </header>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-[1.05fr_1.3fr] xl:grid-cols-[1fr_1.35fr] lg:items-stretch">
+      <!-- Coluna da esquerda: o que as agências genéricas fazem de errado. -->
+      <div class="rounded-3xl border border-white/10 bg-navy-900/70 p-5 backdrop-blur-sm md:p-6">
+        <p class="px-2 pt-2 text-sm font-bold tracking-[0.18em] text-white/90 uppercase">
+          {problems.itemsLabel}
+        </p>
+        <span class="mx-2 mt-3 block h-0.5 w-12 rounded-full bg-[#ff5d5d]" aria-hidden="true"></span>
+
+        <ul class="mt-5 grid gap-2.5">
+          {
+            problems.items.map((item) => (
+              <li class="problem-item flex items-center gap-4 rounded-2xl border border-white/8 bg-white/[0.03] px-4 py-3.5 md:gap-5 md:px-5">
+                <Icon name="xcircle" class="problem-x size-8 shrink-0 text-[#ff5d5d]" strokeWidth={1.6} />
+                <span class="w-0.5 self-stretch rounded-full bg-[#ff5d5d]/60" aria-hidden="true" />
+                <div>
+                  <h3 class="text-lg font-bold">{item.title}</h3>
+                  <p class="mt-1 text-[0.95rem] leading-snug text-white/70">{item.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Coluna da direita: como a B2 faz, com a foto da fábrica e a faixa de energia animada. -->
+      <div class="specialist-card relative flex flex-col overflow-hidden rounded-3xl bg-navy-900/80 p-6 md:p-8">
+        <p class="text-sm font-bold tracking-[0.18em] text-mint uppercase">{problems.label}</p>
+        <span class="mt-3 block h-0.5 w-12 rounded-full bg-mint" aria-hidden="true"></span>
+
+        <p class="mt-5 text-2xl leading-tight font-bold md:text-[1.85rem] xl:text-[2rem]">
+          {problems.closing}
+        </p>
+
+        <ul class="relative z-10 mt-6 grid gap-3 sm:grid-cols-2">
+          {
+            problems.specialist.map((item) => (
+              <li class="check-pill flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[1.02rem] text-white/90">
+                <Icon name="check" class="size-5 shrink-0 text-mint" strokeWidth={2.75} />
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+
+        <!-- A foto vaza até as bordas do card e se funde ao fundo em cima. -->
+        <!--
+          A foto ocupa toda a altura que sobra no card (object-cover centralizado).
+          "xMidYMid slice" no SVG reproduz o mesmo enquadramento, então a faixa animada
+          fica sempre em cima da faixa da foto.
+        -->
+        <div
+          class="factory-art relative -mx-6 -mt-6 aspect-[1942/650] min-h-[15rem] md:-mx-8 lg:aspect-auto lg:flex-1"
+        >
+          <Image
+            src={factory}
+            alt="Fábrica à noite com uma faixa de luz azul e verde ligando os galpões, com ícones de busca e de alvo"
+            widths={[640, 960, 1400, factory.width]}
+            sizes="(min-width: 64rem) 58vw, 100vw"
+            class="absolute inset-0 size-full object-cover"
+          />
+          <svg
+            class="factory-energy absolute inset-0 size-full"
+            viewBox="0 90 1942 650"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+          >
+            <defs>
+              {
+                beacons.map((b, i) => (
+                  <radialGradient id={`beacon-${i}`}>
+                    <stop offset="0" stop-color={b.color} stop-opacity="0.55" />
+                    <stop offset="1" stop-color={b.color} stop-opacity="0" />
+                  </radialGradient>
+                ))
+              }
+            </defs>
             {
-              problems.specialist.map((item) => (
-                <li class="flex items-center gap-2.5">
-                  <Icon name="check" class="size-5 text-mint" strokeWidth={2.5} />
-                  {item}
-                </li>
+              beacons.map((b, i) => (
+                <ellipse
+                  class="beacon"
+                  cx={b.cx}
+                  cy={b.cy}
+                  rx="120"
+                  ry="100"
+                  fill={`url(#beacon-${i})`}
+                  style={`--delay:${b.delay}s`}
+                />
               ))
             }
-          </ul>
+            {
+              pulses.map((p) => (
+                <g class="pulse" style={`--c:${p.color};--delay:${p.delay}s`}>
+                  <path class="pulse-glow" d={stream} pathLength="100" />
+                  <path class="pulse-core" d={stream} pathLength="100" />
+                  <path class="pulse-hot" d={stream} pathLength="100" />
+                </g>
+              ))
+            }
+          </svg>
         </div>
-        <a href="#contato" class="btn btn-primary mt-10" data-cta="problemas-diagnostico">
+
+        <a
+          href="#contato"
+          class="problems-cta btn btn-primary relative z-10 -mt-8 min-h-[3.6rem] w-full rounded-xl bg-gradient-to-r from-brand to-[#2b8cff] text-[1.1rem]"
+          data-cta="problemas-diagnostico"
+        >
           Conversar com a B2 sobre metas
-          <Icon name="arrow" class="size-4.5" strokeWidth={2.25} />
+          <Icon name="arrow" class="cta-arrow size-5" strokeWidth={2.25} />
         </a>
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  /* Borda em degradê azul→verde no card da B2, com brilho. */
+  .specialist-card {
+    box-shadow:
+      0 0 70px -20px rgb(46 155 255 / 0.55),
+      0 0 90px -30px rgb(62 230 168 / 0.35);
+  }
+
+  .specialist-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgb(46 155 255 / 0.9), rgb(46 155 255 / 0.25) 45%, rgb(62 230 168 / 0.9));
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  /* Funde a foto ao card: some em cima e nas laterais, escurece embaixo atrás do botão. */
+  .factory-art {
+    mask-image:
+      linear-gradient(to bottom, transparent, #000 22%, #000 80%, rgb(0 0 0 / 0.55)),
+      linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    mask-composite: intersect;
+  }
+
+  /* ---------- Faixa de energia animada ---------- */
+
+  .factory-energy {
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+
+  .pulse path {
+    fill: none;
+    stroke: var(--c);
+    stroke-linecap: round;
+    stroke-dasharray: 16 300;
+    stroke-dashoffset: 16;
+    animation: stream-run 3.4s cubic-bezier(0.45, 0, 0.25, 1) var(--delay) infinite;
+  }
+
+  .pulse-glow {
+    stroke-width: 22;
+    filter: blur(9px);
+  }
+
+  .pulse-core {
+    stroke-width: 6;
+    filter: drop-shadow(0 0 6px var(--c));
+  }
+
+  .factory-energy .pulse-hot {
+    stroke: #eafff7;
+    stroke-width: 2;
+  }
+
+  @keyframes stream-run {
+    0% {
+      stroke-dashoffset: 16;
+      opacity: 0;
+    }
+    8%,
+    60% {
+      opacity: 1;
+    }
+    70%,
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+
+  .beacon {
+    animation: beacon 3.2s ease-in-out var(--delay) infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @keyframes beacon {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: scale(0.9);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+  }
+
+  /* ---------- Efeitos ao passar o mouse ---------- */
+
+  .problem-item,
+  .check-pill {
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+
+  .problem-item:hover {
+    transform: translateX(4px);
+    border-color: rgb(255 93 93 / 0.35);
+    background-color: rgb(255 93 93 / 0.06);
+  }
+
+  .problem-item :global(.problem-x) {
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .problem-item:hover :global(.problem-x) {
+    transform: rotate(90deg) scale(1.08);
+  }
+
+  .check-pill:hover {
+    transform: translateY(-2px);
+    border-color: rgb(62 230 168 / 0.45);
+    background-color: rgb(62 230 168 / 0.08);
+  }
+
+  .problems-cta {
+    box-shadow: 0 14px 34px -12px rgb(10 108 255 / 0.85);
+  }
+
+  .problems-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 40px -12px rgb(10 108 255 / 0.95);
+  }
+
+  .problems-cta :global(.cta-arrow) {
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .problems-cta:hover :global(.cta-arrow) {
+    transform: translateX(4px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pulse path,
+    .beacon {
+      animation: none;
+      opacity: 0;
+    }
+
+    .problem-item:hover,
+    .check-pill:hover,
+    .problems-cta:hover,
+    .problem-item:hover :global(.problem-x),
+    .problems-cta:hover :global(.cta-arrow) {
+      transform: none;
+    }
+  }
+</style>

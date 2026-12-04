@@ -49,6 +49,9 @@ export const definition = {
 export const problems = {
   eyebrow: 'Diagnóstico do mercado industrial',
   title: 'Por que o marketing da indústria falha com agências genéricas?',
+  titleLead: 'Por que o marketing da indústria falha com',
+  titleHighlight: 'agências genéricas?',
+  itemsLabel: 'Agências genéricas',
   items: [
     {
       title: 'Estratégia genérica',
