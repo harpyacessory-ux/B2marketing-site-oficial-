@@ -1,7 +1,5 @@
 ---
-import { Image } from 'astro:assets'
 import Icon from './Icon.astro'
-import team from '../assets/time.png'
 import { contact } from '../data/content'
 import { site, whatsappLink } from '../data/site'
 
@@ -28,43 +26,62 @@ const channels = [
     cta: 'contato-email',
   },
 ] as const
+
+// Ícones da "árvore" do time: a equipe no topo ligada a busca, sites e resultados.
+const branches = [
+  { icon: 'search', cls: 'tile-left', delay: 0 },
+  { icon: 'browser', cls: 'tile-mid', delay: 0.6 },
+  { icon: 'chart', cls: 'tile-right', delay: 1.2 },
+] as const
+
+const wires = [
+  'M184,98 L120,98 Q104,98 104,114 L104,140',
+  'M270,112 L270,152',
+  'M356,98 L420,98 Q436,98 436,114 L436,140',
+]
 ---
 
-<section id="contato" class="tech-bg on-dark overflow-hidden pt-20 text-white md:pt-28">
-  <div class="wrap grid gap-14 lg:grid-cols-2 lg:gap-16">
+<section id="contato" class="tech-bg on-dark relative overflow-hidden py-16 text-white md:py-20">
+  <div class="absolute bottom-0 -left-40 -z-10 size-[30rem] rounded-full bg-mint/12 blur-3xl" aria-hidden="true"></div>
+  <div class="absolute top-0 right-0 -z-10 size-[34rem] rounded-full bg-brand/15 blur-3xl" aria-hidden="true"></div>
+
+  <div class="wrap grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 xl:max-w-[1440px]">
     <div class="flex flex-col">
       <p class="eyebrow">{contact.eyebrow}</p>
-      <h2 class="mt-4 text-3xl leading-tight font-bold md:text-[2.4rem]">{contact.title}</h2>
+      <h2
+        class="mt-5 text-[2.1rem] leading-[1.06] font-bold tracking-[-0.03em] md:text-[2.8rem] xl:text-[3.2rem]"
+        set:html={contact.titleHtml}
+      />
 
-      <ul class="mt-8 space-y-3.5 text-lg">
+      <ul class="mt-8 space-y-3.5 text-lg md:text-[1.2rem]">
         {
           contact.benefits.map((item) => (
-            <li class="flex gap-3">
-              <Icon name="check" class="mt-1 size-5 shrink-0 text-mint" strokeWidth={2.5} />
+            <li class="flex gap-3.5">
+              <Icon name="check" class="mt-1 size-6 shrink-0 text-mint" strokeWidth={2.5} />
               {item}
             </li>
           ))
         }
       </ul>
 
-      <ul class="mt-10 grid gap-4">
+      <ul class="mt-9 grid gap-5 sm:grid-cols-2">
         {
           channels.map((item) => (
-            <li>
+            <li class:list={[item.icon === 'mail' && 'sm:col-span-2']}>
               <a
                 href={item.href}
                 target={item.icon === 'message' ? '_blank' : undefined}
                 rel={item.icon === 'message' ? 'noopener' : undefined}
-                class="group flex items-center gap-3.5"
+                class="channel group flex items-center gap-4"
                 data-cta={item.cta}
               >
-                <span class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-mint/30 bg-navy-900 text-mint">
-                  <Icon name={item.icon} class="size-5" />
+                <span class="channel-icon flex size-14 shrink-0 items-center justify-center rounded-2xl text-mint">
+                  <Icon name={item.icon} class="size-6" />
                 </span>
                 <span>
-                  <span class="block text-sm text-mist">{item.label}</span>
+                  <span class="block text-[0.95rem] text-white/70">{item.label}</span>
                   <span
-                    class="block font-semibold text-white group-hover:text-neon"
+                    class="block text-lg font-bold text-white transition-colors group-hover:text-mint"
                     set:html={item.value.replace('@', '@<wbr>')}
                   />
                 </span>
@@ -72,39 +89,55 @@ const channels = [
             </li>
           ))
         }
-        <li class="flex items-center gap-3.5">
-          <span
-            class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-mint/30 bg-navy-900 text-mint"
-          >
-            <Icon name="pin" class="size-5" />
-          </span>
-          <span>
-            <span class="block text-sm text-mist">Endereço</span>
-            <span class="block font-semibold">
-              {site.address.street}, {site.address.city} - {site.address.state}
+        <li class="sm:col-span-2">
+          <span class="channel flex items-center gap-4">
+            <span class="channel-icon flex size-14 shrink-0 items-center justify-center rounded-2xl text-mint">
+              <Icon name="pin" class="size-6" />
+            </span>
+            <span>
+              <span class="block text-[0.95rem] text-white/70">Endereço</span>
+              <span class="block text-lg font-bold">
+                {site.address.street}, {site.address.city} - {site.address.state}
+              </span>
             </span>
           </span>
         </li>
       </ul>
 
-      <Image
-        src={team}
-        alt="Time técnico da B2 com capacetes de segurança"
-        widths={[640, 1000, 1400]}
-        sizes="(min-width: 1024px) 45vw, 100vw"
-        class="mt-auto hidden w-full pt-12 lg:block"
-      />
+      <!-- Árvore de ícones de vidro: a equipe ligada a busca, sites e resultados. -->
+      <div class="team-tree relative mt-10 aspect-[540/286] w-full max-w-[34rem] self-center lg:mt-auto lg:self-start lg:pt-0" aria-hidden="true">
+        <svg class="absolute inset-0 size-full overflow-visible" viewBox="0 0 540 286" preserveAspectRatio="none">
+          {
+            wires.map((d, i) => (
+              <g>
+                <path class="wire" d={d} />
+                <path class="wire-pulse" d={d} pathLength="100" style={`--delay:${i * 0.45}s`} />
+              </g>
+            ))
+          }
+        </svg>
+        <span class="tree-tile tile-top" style="--delay:0.3s">
+          <Icon name="users" class="h-[55%] w-auto" strokeWidth={1.6} />
+        </span>
+        {
+          branches.map((b) => (
+            <span class:list={['tree-tile', b.cls]} style={`--delay:${b.delay}s`}>
+              <Icon name={b.icon} class="h-[52%] w-auto" strokeWidth={1.8} />
+            </span>
+          ))
+        }
+      </div>
     </div>
 
-    <div class="pb-20 md:pb-28">
+    <div>
       <form
-        class="rounded-2xl bg-white p-6 text-ink shadow-[0_30px_80px_-30px_rgb(10_108_255/0.6)] sm:p-9"
+        class="form-card relative rounded-[1.75rem] bg-white p-6 text-ink sm:p-10"
         data-lead-form
         novalidate
       >
         <div data-form-fields>
-          <h3 class="text-2xl font-bold">Agende seu diagnóstico</h3>
-          <p class="mt-2 text-ink-soft">
+          <h3 class="text-[1.9rem] leading-tight font-bold tracking-[-0.02em] md:text-[2.3rem]">Agende seu diagnóstico</h3>
+          <p class="mt-2 text-[1.05rem] text-ink-soft">
             Preencha os dados e continue a conversa com um especialista pelo WhatsApp.
           </p>
 
@@ -167,9 +200,13 @@ const channels = [
 
           <p class="mt-4 hidden text-sm font-medium text-red-600" role="alert" data-form-error></p>
 
-          <button type="submit" class="btn btn-primary mt-6 w-full" data-cta="form-diagnostico">
+          <button
+            type="submit"
+            class="form-submit btn btn-primary mt-7 min-h-[3.8rem] w-full rounded-xl text-[1.15rem]"
+            data-cta="form-diagnostico"
+          >
             Agendar diagnóstico
-            <Icon name="arrow" class="size-4.5" strokeWidth={2.25} />
+            <Icon name="arrow" class="cta-arrow size-5" strokeWidth={2.25} />
           </button>
           <p class="mt-4 text-center text-xs leading-relaxed text-ink-soft">
             Ao enviar, você concorda em ser contatado pela B2. Seus dados seguem só para a conversa
@@ -281,3 +318,219 @@ const channels = [
     window.open(link, '_blank', 'noopener')
   })
 </script>
+
+<style>
+  /* ---------- Canais de contato ---------- */
+
+  .channel-icon {
+    border: 1px solid rgb(62 230 168 / 0.35);
+    background: linear-gradient(145deg, rgb(62 230 168 / 0.1), rgb(46 155 255 / 0.08));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    transition:
+      transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.4s,
+      border-color 0.4s;
+  }
+
+  .channel:hover .channel-icon {
+    transform: translateY(-3px) scale(1.06);
+    border-color: rgb(62 230 168 / 0.8);
+    box-shadow: 0 0 22px -4px rgb(62 230 168 / 0.7);
+  }
+
+  /* ---------- Árvore de ícones de vidro ---------- */
+
+  .wire {
+    fill: none;
+    stroke: #3ee6c8;
+    stroke-width: 3;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 4px #22d3c5);
+    opacity: 0.85;
+  }
+
+  .wire-pulse {
+    fill: none;
+    stroke: #eafff7;
+    stroke-width: 5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 18 300;
+    stroke-dashoffset: 18;
+    filter: drop-shadow(0 0 6px #3ee6a8) drop-shadow(0 0 12px #22d3c5);
+    animation: wire-run 2.6s cubic-bezier(0.45, 0, 0.25, 1) var(--delay) infinite;
+  }
+
+  @keyframes wire-run {
+    0% {
+      stroke-dashoffset: 18;
+      opacity: 0;
+    }
+    10%,
+    75% {
+      opacity: 1;
+    }
+    88%,
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+
+  .tree-tile {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    border-radius: 18%;
+    color: #5ff3d0;
+    background: linear-gradient(160deg, rgb(120 240 220 / 0.22), rgb(46 155 255 / 0.14) 60%, rgb(5 13 26 / 0.4));
+    border: 1.5px solid rgb(110 240 220 / 0.65);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 18px 30px -12px rgb(34 211 197 / 0.65),
+      0 0 26px -6px rgb(34 211 197 / 0.5);
+    backdrop-filter: blur(6px);
+    animation: tile-float 5s ease-in-out var(--delay) infinite;
+    transition: box-shadow 0.4s;
+  }
+
+  .tree-tile :global(svg) {
+    filter: drop-shadow(0 0 6px rgb(62 230 200 / 0.9));
+  }
+
+  .tree-tile:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      0 22px 36px -10px rgb(34 211 197 / 0.85),
+      0 0 40px -4px rgb(62 230 168 / 0.8);
+  }
+
+  .tile-top {
+    left: 33%;
+    top: 4%;
+    width: 34%;
+    height: 37%;
+    border-radius: 16%/30%;
+  }
+
+  .tile-left {
+    left: 8%;
+    top: 49%;
+    width: 19.5%;
+    height: 31%;
+  }
+
+  .tile-mid {
+    left: 40%;
+    top: 53%;
+    width: 20%;
+    height: 31%;
+  }
+
+  .tile-right {
+    left: 72.5%;
+    top: 49%;
+    width: 19.5%;
+    height: 31%;
+  }
+
+  @keyframes tile-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  /* ---------- Formulário ---------- */
+
+  @property --form-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  .form-card {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.6),
+      0 30px 80px -30px rgb(10 108 255 / 0.75),
+      0 0 60px -20px rgb(62 230 168 / 0.45);
+  }
+
+  /* Borda azul→verde girando em volta do formulário. */
+  .form-card::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    z-index: -1;
+    border-radius: calc(1.75rem + 3px);
+    background: conic-gradient(from var(--form-angle), #2b7bff, #22d3c5, #3ee6a8, #22d3c5, #2b7bff);
+    animation: form-spin 7s linear infinite;
+  }
+
+  @keyframes form-spin {
+    to {
+      --form-angle: 360deg;
+    }
+  }
+
+  .form-card :global(.field) {
+    border-color: #d3deeb;
+  }
+
+  .form-card :global(.field:hover) {
+    border-color: #a9c3e6;
+  }
+
+  .form-card :global(.field:focus) {
+    border-color: var(--color-brand);
+    box-shadow:
+      0 0 0 3px rgb(10 108 255 / 0.15),
+      0 6px 18px -8px rgb(10 108 255 / 0.5);
+  }
+
+  .form-submit {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 16px 34px -12px rgb(10 108 255 / 0.85);
+  }
+
+  .form-submit::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.3) 50%, transparent 65%);
+    transform: translateX(-100%);
+  }
+
+  .form-submit:hover {
+    transform: translateY(-2px);
+  }
+
+  .form-submit:hover::after {
+    transform: translateX(100%);
+    transition: transform 0.8s ease;
+  }
+
+  .form-submit :global(.cta-arrow) {
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .form-submit:hover :global(.cta-arrow) {
+    transform: translateX(4px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wire-pulse,
+    .tree-tile,
+    .form-card::before {
+      animation: none;
+    }
+
+    .wire-pulse {
+      opacity: 0;
+    }
+  }
+</style>

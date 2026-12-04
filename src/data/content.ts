@@ -328,6 +328,9 @@ export const contact = {
   eyebrow: 'Time técnico',
   // site antigo
   title: 'Sua empresa terá uma equipe completa de marketing digital especializada no mercado industrial',
+  // Mesmo título, com os destaques em degradê para a página.
+  titleHtml:
+    'Sua empresa terá uma <span class="text-gradient">equipe completa</span> de marketing digital especializada no <span class="text-gradient">mercado industrial</span>',
   benefits: [
     'Diagnóstico do seu mercado, das personas e das ofertas',
     'Ações prontas para o lançamento em até 20 dias',
