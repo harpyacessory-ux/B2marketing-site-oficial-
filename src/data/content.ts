@@ -87,10 +87,17 @@ export const problems = {
 // 4. Segmentos (site antigo)
 export const segments = {
   title: 'Marketing digital funciona para indústrias?',
+  titleLead: 'Marketing digital funciona para',
+  titleHighlight: 'indústrias?',
   lead: 'Funciona quando fala a língua de quem compra. O comprador industrial pesquisa no Google, compara fornecedores no LinkedIn e chega à primeira reunião sabendo o que quer. A B2 atende indústrias e distribuidores de todos os setores industriais.',
+  // Mesmo texto do lead, com os destaques em negrito para a página.
+  leadHtml:
+    '<strong>Funciona quando fala a língua de quem compra.</strong> O comprador industrial pesquisa no <strong>Google</strong>, compara fornecedores no <strong>LinkedIn</strong> e chega à primeira reunião sabendo o que quer. A B2 atende indústrias e distribuidores de todos os setores industriais.',
   groups: [
     {
       title: 'Equipamentos e serviços',
+      icon: 'gear',
+      tone: 'blue',
       items: [
         'Compressores',
         'Pneumática',
@@ -110,6 +117,8 @@ export const segments = {
     },
     {
       title: 'Setores',
+      icon: 'factory',
+      tone: 'green',
       items: [
         'Alimentos e bebidas',
         'Farmacêutica',
