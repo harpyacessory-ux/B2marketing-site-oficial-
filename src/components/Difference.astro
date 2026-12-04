@@ -1,41 +1,348 @@
 ---
+import { Image } from 'astro:assets'
 import Icon from './Icon.astro'
-import SectionHeader from './SectionHeader.astro'
+import radar from '../assets/fabrica-radar.webp'
+import icons from '../assets/icones-b2b.webp'
 import { difference } from '../data/content'
+
+const [industrial, generalist] = difference.cards
+
+// Traçados de luz na foto da fábrica (coordenadas da imagem original, 2043×770).
+const radarPaths = [
+  { d: 'M622,308 C700,120 900,45 1090,55 C1220,62 1330,150 1385,265', color: '#3ee6a8', dur: 3.6, delay: 0 },
+  { d: 'M528,188 C470,250 430,330 425,420 C420,480 425,540 432,585', color: '#22d3c5', dur: 3, delay: 1.2 },
+  { d: 'M0,422 L78,422 L182,320 L480,320', color: '#22d3c5', dur: 2.8, delay: 2 },
+]
+
+// Hastes que ligam o ponto central aos três ícones (imagem original, 2046×768).
+const rods = [
+  'M985,605 L742,507',
+  'M1023,590 L1023,395',
+  'M1063,605 L1312,500',
+]
 ---
 
-<section class="bg-surface py-20 md:py-28">
-  <div class="wrap">
-    <SectionHeader eyebrow="Especialização" title={difference.title} lead={difference.lead} />
+<section class="dif relative isolate overflow-hidden py-16 md:py-20" data-dif>
+  <div class="absolute inset-0 -z-20 bg-gradient-to-br from-[#f3f7fd] via-[#f7fafe] to-[#eef8f5]" aria-hidden="true"></div>
+  <svg class="absolute top-0 right-0 -z-10 hidden h-full w-1/2 md:block" viewBox="0 0 600 600" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M600,0 C420,120 380,380 600,600" fill="none" stroke="#3ee6a8" stroke-opacity="0.18" stroke-width="60" />
+    <path d="M600,60 C480,160 450,360 600,520" fill="none" stroke="#4fb6ff" stroke-opacity="0.12" stroke-width="30" />
+  </svg>
 
-    <div class="mt-12 grid gap-5 md:grid-cols-2">
-      {
-        difference.cards.map((card) => (
-          <div
-            class:list={[
-              'rounded-2xl p-8',
-              card.highlight
-                ? 'bg-navy-950 text-white shadow-[0_24px_60px_-30px_rgb(10_108_255/0.8)]'
-                : 'border border-line bg-white',
-            ]}
-          >
-            <h3 class:list={['text-xl font-bold', card.highlight && 'text-neon']}>{card.title}</h3>
-            <p
-              class:list={[
-                'mt-4 text-lg leading-relaxed',
-                card.highlight ? 'text-white/85' : 'text-ink-soft',
-              ]}
-            >
-              {card.text}
-            </p>
+  <div class="wrap xl:max-w-[1440px]">
+    <header class="max-w-5xl">
+      <p class="eyebrow">Especialização</p>
+      <h2
+        class="mt-5 text-[2.3rem] leading-[1.04] font-bold tracking-[-0.03em] md:text-[3rem] xl:text-[3.5rem]"
+      >
+        <span class="text-brand">Marketing industrial</span> é diferente de marketing B2B?
+      </h2>
+      <p class="mt-5 text-lg leading-relaxed text-ink-soft md:text-[1.3rem]">
+        {difference.leadStart}{' '}
+        <strong class="dif-underline relative inline-block font-semibold text-ink">{difference.leadEnd}</strong>
+      </p>
+    </header>
+
+    <div class="mt-10 grid gap-6 lg:grid-cols-2 lg:gap-8">
+      <!-- Card da agência industrial: escuro, com a fábrica e a borda girando. -->
+      <article class="dif-card dif-card-ind relative rounded-[1.75rem] p-[2px]">
+        <div class="relative flex h-full flex-col overflow-hidden rounded-[calc(1.75rem-2px)] bg-navy-950 text-white">
+          <div class="dif-media relative">
+            <Image
+              src={radar}
+              alt="Fábrica moderna iluminada à noite sob arcos de radar azul e verde"
+              widths={[640, radar.width]}
+              sizes="(min-width: 64rem) 45vw, 100vw"
+              class="dif-img w-full"
+            />
+            <svg class="dif-fx absolute inset-0 size-full" viewBox="0 0 2043 770" aria-hidden="true">
+              {
+                radarPaths.map((p) => (
+                  <path
+                    class="fx-pulse"
+                    d={p.d}
+                    pathLength="100"
+                    style={`--c:${p.color};--dur:${p.dur}s;--delay:${p.delay}s`}
+                  />
+                ))
+              }
+            </svg>
           </div>
-        ))
-      }
+          <div class="relative -mt-10 px-7 pb-8 md:px-9 md:pb-9">
+            <h3 class="text-[1.7rem] leading-tight font-bold md:text-[2rem]">{industrial.title}</h3>
+            <span class="mt-3 block h-1 w-20 rounded-full bg-gradient-to-r from-mint to-green" aria-hidden="true"></span>
+            <p
+              class="mt-5 text-[1.08rem] leading-relaxed text-white/80 md:text-[1.15rem] [&_strong]:font-bold [&_strong]:text-white"
+              set:html={industrial.textHtml}
+            />
+          </div>
+        </div>
+      </article>
+
+      <!-- Card da agência generalista: claro, com os três ícones conectados. -->
+      <article class="dif-card dif-card-gen relative flex flex-col overflow-hidden rounded-[1.75rem] border border-[#d4e2f3] bg-white/75 backdrop-blur-sm">
+        <div class="dif-media relative px-6 pt-6">
+          <Image
+            src={icons}
+            alt="Três ícones de vidro (site, maleta e fábrica) ligados a um mesmo ponto central"
+            widths={[560, icons.width]}
+            sizes="(min-width: 64rem) 40vw, 100vw"
+            class="dif-img w-full"
+          />
+          <svg class="dif-fx absolute inset-x-6 top-6 aspect-[2046/768]" viewBox="0 0 2046 768" aria-hidden="true">
+            <circle class="node-pulse" cx="1023" cy="627" r="70" />
+            {
+              rods.map((d, i) => (
+                <path class="rod-pulse" d={d} pathLength="100" style={`--delay:${i * 0.5}s`} />
+              ))
+            }
+          </svg>
+        </div>
+        <div class="mt-auto px-7 pb-8 md:px-9 md:pb-9">
+          <h3 class="text-[1.6rem] leading-tight font-bold md:text-[1.9rem]">{generalist.title}</h3>
+          <p class="mt-4 text-[1.08rem] leading-relaxed text-ink-soft md:text-[1.15rem]">{generalist.text}</p>
+        </div>
+      </article>
     </div>
 
-    <a href="#contato" class="btn btn-primary mt-10" data-cta="diferenca-contato">
+    <a
+      href="#contato"
+      class="dif-cta btn btn-primary mt-8 min-h-[3.6rem] rounded-xl px-8 text-[1.1rem]"
+      data-cta="diferenca-contato"
+    >
       Conversar com a B2
-      <Icon name="arrow" class="size-4.5" strokeWidth={2.25} />
+      <Icon name="arrow" class="cta-arrow size-5" strokeWidth={2.25} />
     </a>
   </div>
 </section>
+
+<script>
+  // Desenha o sublinhado de "entende de indústria." quando a seção aparece.
+  document.querySelectorAll<HTMLElement>('[data-dif]').forEach((section) => {
+    const show = () => section.classList.add('is-visible')
+    if (!('IntersectionObserver' in window)) return show()
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          show()
+          io.disconnect()
+        }
+      },
+      { threshold: 0, rootMargin: '0px 0px -20% 0px' },
+    )
+    io.observe(section)
+  })
+</script>
+
+<style>
+  /* ---------- Sublinhado verde ---------- */
+
+  .dif-underline::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -0.3rem;
+    left: 0;
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--color-mint), var(--color-green));
+    transform-origin: left;
+  }
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .dif-underline::after {
+      transform: scaleX(0);
+      transition: transform 1s cubic-bezier(0.6, 0, 0.2, 1) 0.4s;
+    }
+
+    .is-visible .dif-underline::after {
+      transform: scaleX(1);
+    }
+  }
+
+  /* ---------- Borda girando no card industrial ---------- */
+
+  @property --dif-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  .dif-card-ind {
+    background: conic-gradient(
+      from var(--dif-angle),
+      #2b7bff,
+      #22d3c5,
+      #3ee6a8,
+      #22d3c5,
+      #2b7bff
+    );
+    box-shadow:
+      0 0 40px -10px rgb(34 211 197 / 0.55),
+      0 30px 60px -30px rgb(10 108 255 / 0.6);
+    animation: dif-spin 6s linear infinite;
+  }
+
+  @keyframes dif-spin {
+    to {
+      --dif-angle: 360deg;
+    }
+  }
+
+  /* ---------- Imagens dos cards ---------- */
+
+  .dif-card-ind .dif-media {
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  }
+
+  .dif-img {
+    transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Esfuma as bordas da imagem dos ícones para não aparecer o retângulo do fundo. */
+  .dif-card-gen .dif-img {
+    mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, #000 70%, transparent 100%);
+  }
+
+  .dif-fx {
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  /* Luz correndo pelo arco de radar e pelo circuito. */
+  .fx-pulse {
+    fill: none;
+    stroke: #eafff7;
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-dasharray: 12 300;
+    stroke-dashoffset: 12;
+    filter: drop-shadow(0 0 8px var(--c)) drop-shadow(0 0 18px var(--c));
+    animation: fx-run var(--dur) cubic-bezier(0.45, 0, 0.25, 1) var(--delay) infinite;
+  }
+
+  /* Pulsos subindo pelas hastes até os ícones. */
+  .rod-pulse {
+    fill: none;
+    stroke: #6fc3ff;
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 18 300;
+    stroke-dashoffset: 18;
+    filter: drop-shadow(0 0 10px #4fb6ff);
+    animation: fx-run 2.2s cubic-bezier(0.45, 0, 0.25, 1) var(--delay) infinite;
+  }
+
+  .node-pulse {
+    fill: rgb(79 182 255 / 0.35);
+    filter: blur(14px);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: node 2.2s ease-in-out infinite;
+  }
+
+  @keyframes fx-run {
+    0% {
+      stroke-dashoffset: 12;
+      opacity: 0;
+    }
+    10%,
+    75% {
+      opacity: 1;
+    }
+    88%,
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+
+  @keyframes node {
+    0%,
+    100% {
+      opacity: 0.4;
+      transform: scale(0.85);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+  }
+
+  /* ---------- Ao passar o mouse ---------- */
+
+  .dif-card {
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.45s;
+  }
+
+  .dif-card-gen {
+    box-shadow: 0 24px 50px -36px rgb(11 23 41 / 0.35);
+  }
+
+  .dif-card:hover {
+    transform: translateY(-6px);
+  }
+
+  .dif-card:hover .dif-img {
+    transform: scale(1.04);
+  }
+
+  .dif-card-gen:hover {
+    box-shadow: 0 34px 60px -32px rgb(10 108 255 / 0.4);
+  }
+
+  .dif-card-ind:hover {
+    box-shadow:
+      0 0 60px -8px rgb(34 211 197 / 0.7),
+      0 40px 70px -30px rgb(10 108 255 / 0.7);
+  }
+
+  /* ---------- Botão ---------- */
+
+  .dif-cta {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 16px 34px -12px rgb(10 108 255 / 0.75);
+  }
+
+  .dif-cta::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.3) 50%, transparent 65%);
+    transform: translateX(-100%);
+  }
+
+  .dif-cta:hover {
+    transform: translateY(-2px);
+  }
+
+  .dif-cta:hover::after {
+    transform: translateX(100%);
+    transition: transform 0.8s ease;
+  }
+
+  .dif-cta :global(.cta-arrow) {
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .dif-cta:hover :global(.cta-arrow) {
+    transform: translateX(4px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dif-card-ind,
+    .fx-pulse,
+    .rod-pulse,
+    .node-pulse {
+      animation: none;
+    }
+
+    .fx-pulse,
+    .rod-pulse {
+      opacity: 0;
+    }
+  }
+</style>

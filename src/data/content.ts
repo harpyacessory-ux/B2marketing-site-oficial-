@@ -297,10 +297,15 @@ export const comparison = {
 export const difference = {
   title: 'Marketing industrial é diferente de marketing B2B?',
   lead: 'Todo marketing industrial é B2B, mas nem todo marketing B2B entende de indústria.',
+  leadStart: 'Todo marketing industrial é B2B, mas nem todo marketing B2B',
+  leadEnd: 'entende de indústria.',
   cards: [
     {
       title: 'Agência de marketing industrial',
       text: 'Conhece produto técnico, aplicação, ciclo de compra e argumentos de especificação. Fala com engenharia, manutenção, suprimentos e diretoria, cada um com a mensagem certa.',
+      // Mesmo texto, com os destaques em negrito para a página.
+      textHtml:
+        'Conhece <strong>produto técnico, aplicação</strong>, ciclo de compra e argumentos de especificação. Fala com <strong>engenharia, manutenção, suprimentos e diretoria</strong>, cada um com a mensagem certa.',
       highlight: true,
     },
     {
