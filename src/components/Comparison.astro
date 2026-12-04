@@ -1,35 +1,89 @@
 ---
-import SectionHeader from './SectionHeader.astro'
+import { Image } from 'astro:assets'
+import Icon from './Icon.astro'
+import scene from '../assets/fabrica-loja.webp'
 import { comparison } from '../data/content'
+import type { IconName } from '../data/icons'
 
 const [industrial, b2c] = comparison.columns
+
+// Ícone de cada característica, na ordem das linhas.
+const rowIcons: IconName[] = ['users', 'network', 'calendar', 'layers', 'target']
+
+// Arco azul→verde da imagem (coordenadas da imagem original, 2048×768).
+const arc = 'M730,178 Q1035,-10 1350,207'
 ---
 
-<section class="py-20 md:py-28">
-  <div class="wrap">
-    <SectionHeader eyebrow="Comparativo" title={comparison.title} lead={comparison.lead} />
+<section class="cmp relative isolate overflow-hidden py-16 md:py-20" data-cmp>
+  <div class="absolute -bottom-40 -left-40 -z-10 size-[32rem] rounded-full bg-brand/10 blur-3xl" aria-hidden="true"></div>
+  <div class="absolute -top-32 -right-32 -z-10 size-[30rem] rounded-full bg-mint/15 blur-3xl" aria-hidden="true"></div>
 
-    <!-- Tabela no desktop -->
-    <div class="mt-12 hidden overflow-hidden rounded-2xl border border-line md:block">
-      <table class="w-full text-left">
+  <div class="wrap xl:max-w-[1440px]">
+    <div class="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-6">
+      <header>
+        <p class="eyebrow">Comparativo</p>
+        <h2
+          class="mt-5 text-[2.2rem] leading-[1.05] font-bold tracking-[-0.03em] md:text-[2.8rem] xl:text-[3.15rem]"
+        >
+          Quais são as diferenças entre <span class="text-brand">marketing industrial</span> e B2C?
+        </h2>
+        <p class="mt-5 max-w-[40rem] text-lg leading-relaxed text-ink-soft md:text-[1.2rem]">
+          {comparison.lead}
+        </p>
+      </header>
+
+      <!-- Fábrica × loja, com uma luz correndo pelo arco de uma para a outra. -->
+      <div class="cmp-scene relative -mx-5 lg:mx-0" aria-hidden="true">
+        <Image src={scene} alt="" widths={[700, scene.width]} sizes="(min-width: 64rem) 48vw, 100vw" class="w-full" />
+        <svg class="cmp-arc absolute inset-0 size-full" viewBox="0 0 2048 768">
+          <defs>
+            <linearGradient id="cmp-arc-grad" x1="0" x2="1">
+              <stop offset="0" stop-color="#2b7bff" />
+              <stop offset="1" stop-color="#22d39a" />
+            </linearGradient>
+          </defs>
+          <path class="arc-glow" d={arc} pathLength="100" />
+          <path class="arc-spark" d={arc} pathLength="100" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Tabela (tablet e desktop) -->
+    <div class="cmp-table mt-10 hidden overflow-hidden rounded-[1.75rem] bg-white md:block">
+      <table class="w-full border-collapse text-left">
         <thead>
-          <tr class="bg-navy-950 text-white">
-            <th scope="col" class="w-1/5 p-5 text-sm font-semibold tracking-wider text-mist uppercase">
+          <tr>
+            <th scope="col" class="w-[26%] bg-surface px-7 py-6 text-[0.95rem] font-bold tracking-wider text-ink-soft uppercase">
               Característica
             </th>
-            <th scope="col" class="w-2/5 p-5 text-lg font-bold text-mint">{industrial}</th>
-            <th scope="col" class="w-2/5 p-5 text-lg font-bold">{b2c}</th>
+            <th scope="col" class="cmp-head-ind relative w-[38%] bg-navy-950 px-7 py-6 text-white">
+              <span class="flex items-center gap-4 text-xl font-bold xl:text-[1.45rem]">
+                <Icon name="factory" class="size-8 shrink-0" strokeWidth={1.6} />
+                {industrial}
+              </span>
+            </th>
+            <th scope="col" class="w-[36%] bg-[#dcebff] px-7 py-6 text-ink">
+              <span class="flex items-center gap-4 text-xl font-bold xl:text-[1.45rem]">
+                <Icon name="bag" class="size-8 shrink-0" strokeWidth={1.6} />
+                {b2c}
+              </span>
+            </th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-line">
+        <tbody>
           {
-            comparison.rows.map((row) => (
-              <tr class="even:bg-surface">
-                <th scope="row" class="p-5 font-bold">
-                  {row.label}
+            comparison.rows.map((row, i) => (
+              <tr class="cmp-row border-t border-line" style={`--i:${i}`}>
+                <th scope="row" class="px-7 py-5">
+                  <span class="flex items-center gap-4 text-[1.1rem] font-bold">
+                    <span class="cmp-row-icon grid size-10 shrink-0 place-items-center text-[#1aa7c9]">
+                      <Icon name={rowIcons[i]} class="size-8" strokeWidth={1.6} />
+                    </span>
+                    {row.label}
+                  </span>
                 </th>
-                <td class="p-5 leading-relaxed font-medium">{row.industrial}</td>
-                <td class="p-5 leading-relaxed text-ink-soft">{row.b2c}</td>
+                <td class="cmp-ind px-7 py-5 text-[1.08rem] leading-snug font-medium text-ink">{row.industrial}</td>
+                <td class="px-7 py-5 text-[1.08rem] leading-snug text-ink/80">{row.b2c}</td>
               </tr>
             ))
           }
@@ -38,21 +92,22 @@ const [industrial, b2c] = comparison.columns
     </div>
 
     <!-- Cartões no celular -->
-    <dl class="mt-10 space-y-4 md:hidden">
+    <dl class="mt-8 space-y-4 md:hidden">
       {
-        comparison.rows.map((row) => (
-          <div class="rounded-2xl border border-line p-5">
-            <dt class="font-bold">{row.label}</dt>
-            <dd class="mt-3 grid gap-3 text-[0.95rem]">
-              <p>
-                <span class="block text-xs font-bold tracking-wider text-green-deep uppercase">
-                  {industrial}
-                </span>
-                {row.industrial}
+        comparison.rows.map((row, i) => (
+          <div class="cmp-row-card rounded-2xl border border-line bg-white p-5 shadow-[0_16px_34px_-26px_rgb(11_23_41/0.35)]" style={`--i:${i}`}>
+            <dt class="flex items-center gap-3 text-lg font-bold">
+              <Icon name={rowIcons[i]} class="size-7 text-[#1aa7c9]" strokeWidth={1.6} />
+              {row.label}
+            </dt>
+            <dd class="mt-4 grid gap-3 text-[1rem]">
+              <p class="rounded-xl bg-[#ecfbf5] p-3.5">
+                <span class="block text-xs font-bold tracking-wider text-green-deep uppercase">{industrial}</span>
+                <span class="mt-1 block font-medium">{row.industrial}</span>
               </p>
-              <p class="text-ink-soft">
-                <span class="block text-xs font-bold tracking-wider uppercase">{b2c}</span>
-                {row.b2c}
+              <p class="rounded-xl bg-[#eef5ff] p-3.5 text-ink-soft">
+                <span class="block text-xs font-bold tracking-wider text-brand uppercase">{b2c}</span>
+                <span class="mt-1 block">{row.b2c}</span>
               </p>
             </dd>
           </div>
@@ -61,3 +116,180 @@ const [industrial, b2c] = comparison.columns
     </dl>
   </div>
 </section>
+
+<script>
+  // As linhas entram uma a uma quando a tabela aparece na tela.
+  document.querySelectorAll<HTMLElement>('[data-cmp]').forEach((section) => {
+    const show = () => section.classList.add('is-visible')
+    if (!('IntersectionObserver' in window)) return show()
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          show()
+          io.disconnect()
+        }
+      },
+      { threshold: 0, rootMargin: '0px 0px -15% 0px' },
+    )
+    io.observe(section)
+  })
+</script>
+
+<style>
+  /* ---------- Cena fábrica × loja ---------- */
+
+  .cmp-scene {
+    mask-image:
+      linear-gradient(to right, transparent, #000 6%, #000 94%, transparent),
+      linear-gradient(to bottom, #000 85%, transparent);
+    mask-composite: intersect;
+    animation: scene-float 7s ease-in-out infinite;
+  }
+
+  @keyframes scene-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  .cmp-arc {
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .cmp-arc path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-dasharray: 14 300;
+    stroke-dashoffset: 14;
+    animation: arc-run 3s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+
+  .arc-glow {
+    stroke: url(#cmp-arc-grad);
+    stroke-width: 44;
+    filter: blur(12px);
+  }
+
+  .arc-spark {
+    stroke: #eafff7;
+    stroke-width: 12;
+    filter: drop-shadow(0 0 10px #3ee6a8);
+  }
+
+  @keyframes arc-run {
+    0% {
+      stroke-dashoffset: 14;
+      opacity: 0;
+    }
+    10%,
+    75% {
+      opacity: 1;
+    }
+    88%,
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Tabela ---------- */
+
+  .cmp-table {
+    box-shadow:
+      0 0 0 1px var(--color-line),
+      0 30px 60px -40px rgb(11 23 41 / 0.35);
+  }
+
+  /* Faixa azul→verde no topo do cabeçalho "Marketing industrial". */
+  .cmp-head-ind::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 5px;
+    background: linear-gradient(90deg, var(--color-brand), #22d39a);
+  }
+
+  .cmp-ind {
+    background: #ecfbf5;
+    transition: background 0.3s;
+  }
+
+  .cmp-row {
+    transition: background 0.3s;
+  }
+
+  .cmp-row-icon {
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .cmp-row:hover {
+    background: #f5f9ff;
+  }
+
+  .cmp-row:hover .cmp-ind {
+    background: #d9f6e8;
+  }
+
+  .cmp-row:hover .cmp-row-icon {
+    transform: scale(1.15) rotate(-6deg);
+  }
+
+  /* Barrinha que acende à esquerda da linha sob o mouse. */
+  .cmp-row th {
+    position: relative;
+  }
+
+  .cmp-row th::before {
+    content: '';
+    position: absolute;
+    top: 18%;
+    bottom: 18%;
+    left: 0;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: linear-gradient(var(--color-brand), #22d39a);
+    transform: scaleY(0);
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .cmp-row:hover th::before {
+    transform: scaleY(1);
+  }
+
+  /* ---------- Entrada ao rolar ---------- */
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .cmp-row,
+    .cmp-row-card {
+      opacity: 0;
+      translate: -24px 0;
+      transition:
+        background 0.3s,
+        opacity 0.6s ease,
+        translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .is-visible .cmp-row,
+    .is-visible .cmp-row-card {
+      opacity: 1;
+      translate: 0 0;
+      transition-delay: 0s, calc(0.15s + var(--i) * 0.1s), calc(0.15s + var(--i) * 0.1s);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cmp-scene,
+    .cmp-arc path {
+      animation: none;
+    }
+
+    .cmp-arc path {
+      opacity: 0;
+    }
+  }
+</style>
