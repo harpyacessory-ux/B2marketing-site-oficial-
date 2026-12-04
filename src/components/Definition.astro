@@ -34,23 +34,25 @@ import type { IconName } from '../data/icons'
 
         <a
           href="#contato"
-          class="btn btn-primary mt-9 min-h-[3.4rem] rounded-xl px-7 text-[1.05rem]"
+          class="definition-cta btn btn-primary mt-9 min-h-[3.4rem] rounded-xl px-7 text-[1.05rem]"
           data-cta="definicao-diagnostico"
         >
           Agendar diagnóstico
-          <Icon name="arrow" class="size-5" strokeWidth={2.25} />
+          <Icon name="arrow" class="cta-arrow size-5" strokeWidth={2.25} />
         </a>
       </div>
 
       <!-- A ilustração vaza até a borda direita da tela no desktop e tem as bordas esfumadas no branco. -->
       <div class="definition-art relative -mx-5 lg:mr-[calc(-1*max(1.25rem,(100vw-var(--container-page))/2+1.25rem))] lg:ml-0">
-        <Image
-          src={illustration}
-          alt="Ilustração de um complexo industrial conectado a busca, conversa e clique, com o selo “Sua indústria como referência técnica”"
-          widths={[480, 720, illustration.width]}
-          sizes="(min-width: 64rem) 55vw, 100vw"
-          class="w-full"
-        />
+        <div class="art-tilt" data-tilt>
+          <Image
+            src={illustration}
+            alt="Ilustração de um complexo industrial conectado a busca, conversa e clique, com o selo “Sua indústria como referência técnica”"
+            widths={[480, 720, illustration.width]}
+            sizes="(min-width: 64rem) 55vw, 100vw"
+            class="w-full"
+          />
+        </div>
       </div>
     </div>
 
@@ -61,15 +63,15 @@ import type { IconName } from '../data/icons'
           return (
             <li
               class:list={[
-                'flex items-center gap-5 rounded-2xl p-6 md:p-7 xl:gap-6 xl:p-8',
+                'pillar relative isolate flex items-center gap-5 overflow-hidden rounded-2xl p-6 md:p-7 xl:gap-6 xl:p-8',
                 featured
-                  ? 'bg-gradient-to-br from-[#0d3a8c] to-navy-900 text-white shadow-[0_24px_50px_-18px_rgb(10_108_255/0.55)] lg:-my-2'
-                  : 'border border-line bg-white shadow-[0_18px_40px_-24px_rgb(11_23_41/0.25)]',
+                  ? 'pillar-featured bg-gradient-to-br from-[#0d3a8c] to-navy-900 text-white lg:-my-2'
+                  : 'border border-line bg-white',
               ]}
             >
               <Icon
                 name={pillar.icon as IconName}
-                class:list={['size-11 shrink-0 xl:size-14', featured ? 'text-white' : 'text-brand']}
+                class:list={['pillar-icon size-11 shrink-0 xl:size-14', featured ? 'text-white' : 'text-brand']}
                 strokeWidth={1.6}
               />
               <span
@@ -103,7 +105,145 @@ import type { IconName } from '../data/icons'
   </div>
 </section>
 
+<script>
+  // Inclina a ilustração levemente na direção do mouse (só com mouse e sem "reduzir movimento").
+  const canTilt =
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (canTilt) {
+    document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
+      const max = 5 // graus
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect()
+        const x = (e.clientX - r.left) / r.width - 0.5
+        const y = (e.clientY - r.top) / r.height - 0.5
+        el.style.setProperty('--rx', `${(-y * max).toFixed(2)}deg`)
+        el.style.setProperty('--ry', `${(x * max).toFixed(2)}deg`)
+      })
+      el.addEventListener('pointerleave', () => {
+        el.style.setProperty('--rx', '0deg')
+        el.style.setProperty('--ry', '0deg')
+      })
+    })
+  }
+</script>
+
 <style>
+  /* ---------- Efeitos ao passar o mouse ---------- */
+
+  /* Botão: sobe e a seta avança. */
+  .definition-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px -12px rgb(10 108 255 / 0.75);
+  }
+
+  .definition-cta :global(.cta-arrow) {
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .definition-cta:hover :global(.cta-arrow) {
+    transform: translateX(4px);
+  }
+
+  /* Ilustração: inclinação 3D que segue o mouse e leve aproximação. */
+  .art-tilt {
+    --rx: 0deg;
+    --ry: 0deg;
+    transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1);
+    transition:
+      transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+      filter 0.5s;
+    will-change: transform;
+  }
+
+  .art-tilt:hover {
+    transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.025);
+    filter: saturate(1.12) brightness(1.04);
+  }
+
+  /* Cards: sobem, a sombra cresce e uma linha azul→verde surge no topo. */
+  .pillar {
+    box-shadow: 0 18px 40px -24px rgb(11 23 41 / 0.25);
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.35s,
+      border-color 0.35s;
+  }
+
+  .pillar::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-azure), var(--color-mint));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .pillar:hover {
+    transform: translateY(-6px);
+    border-color: rgb(10 108 255 / 0.3);
+    box-shadow: 0 28px 50px -22px rgb(10 108 255 / 0.4);
+  }
+
+  .pillar:hover::before {
+    transform: scaleX(1);
+  }
+
+  .pillar :global(.pillar-icon) {
+    transition:
+      transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+      color 0.3s;
+  }
+
+  .pillar:hover :global(.pillar-icon) {
+    transform: scale(1.12) rotate(-6deg);
+  }
+
+  .pillar:not(.pillar-featured):hover :global(.pillar-icon) {
+    color: var(--color-brand-dark);
+  }
+
+  /* Card em destaque: brilho azul maior e um reflexo de luz que atravessa o card. */
+  .pillar-featured {
+    box-shadow: 0 24px 50px -18px rgb(10 108 255 / 0.55);
+  }
+
+  .pillar-featured:hover {
+    box-shadow: 0 34px 64px -18px rgb(10 108 255 / 0.75);
+  }
+
+  .pillar-featured::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.12) 50%, transparent 65%);
+    transform: translateX(-100%);
+  }
+
+  .pillar-featured:hover::after {
+    transform: translateX(100%);
+    transition: transform 0.9s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pillar,
+    .pillar:hover,
+    .art-tilt,
+    .art-tilt:hover,
+    .definition-cta:hover {
+      transform: none;
+    }
+
+    .pillar:hover :global(.pillar-icon),
+    .definition-cta:hover :global(.cta-arrow) {
+      transform: none;
+    }
+  }
+
   /* Esfuma as bordas da ilustração para ela se fundir ao fundo branco. */
   .definition-art {
     mask-image:
