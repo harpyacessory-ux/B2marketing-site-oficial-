@@ -178,7 +178,7 @@ const tones = ['blue', 'green', 'blue', 'green', 'green', 'blue', 'green', 'blue
           io.disconnect()
         }
       },
-      { threshold: 0.12 },
+      { threshold: 0, rootMargin: "0px 0px -15% 0px" },
     )
     io.observe(section)
   })

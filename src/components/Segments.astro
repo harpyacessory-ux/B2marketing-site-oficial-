@@ -203,7 +203,7 @@ const energy = 'M-20,330 C140,372 300,380 470,344 C640,308 800,270 1020,232'
           io.disconnect()
         }
       },
-      { threshold: 0.2 },
+      { threshold: 0, rootMargin: "0px 0px -15% 0px" },
     )
     io.observe(section)
   })
