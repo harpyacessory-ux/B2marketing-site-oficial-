@@ -4,6 +4,23 @@ import Icon from './Icon.astro'
 import heroImage from '../assets/hero-b2.webp'
 import { hero } from '../data/content'
 import { whatsappLink } from '../data/site'
+
+const blue = '#3b9bff'
+const mint = '#3ee6a8'
+
+// Traçados das faixas de luz da foto, em coordenadas da imagem original.
+const energyPaths = [
+  // Faixa azul principal da estrada, saindo do pátio da fábrica.
+  { d: 'M1588,607 C1615,611 1632,624 1623,640 C1606,665 1530,695 1470,720 C1420,742 1370,762 1320,782', color: blue, duration: 4.2, delay: 0 },
+  // Faixa verde paralela, um pouco depois.
+  { d: 'M1634,617 C1643,634 1626,654 1596,670 C1550,695 1490,725 1430,752 C1405,764 1385,773 1360,782', color: mint, duration: 4.2, delay: 1.1 },
+  // Borda da estrada que sobe para a direita.
+  { d: 'M1738,588 C1710,598 1680,608 1640,620', color: mint, duration: 3.4, delay: 2.4 },
+  // Faixa atrás do galpão, sob o painel.
+  { d: 'M1440,440 C1490,445 1540,455 1572,472', color: mint, duration: 3.6, delay: 0.6 },
+  // Beiral iluminado do galpão da frente.
+  { d: 'M805,535 L1050,625 L1205,570', color: blue, duration: 6, delay: 1.8 },
+]
 ---
 
 <section
@@ -25,6 +42,27 @@ import { whatsappLink } from '../data/site'
         fetchpriority="high"
         class="size-full object-cover object-[72%_center] lg:object-right"
       />
+      <!--
+        Pulsos de energia que correm pelas faixas de luz da foto. As coordenadas são as da
+        imagem original (1738×905) e "xMaxYMid slice" reproduz o object-cover + object-right,
+        então os traços ficam sempre em cima das faixas. Só no desktop, onde o enquadramento
+        da foto é esse.
+      -->
+      <svg
+        class="hero-energy absolute inset-0 hidden size-full lg:block"
+        viewBox="0 0 1738 905"
+        preserveAspectRatio="xMaxYMid slice"
+      >
+        {
+          energyPaths.map((p) => (
+            <g class="energy" style={`--c:${p.color};--d:${p.duration}s;--delay:${p.delay}s`}>
+              <path class="energy-glow" d={p.d} pathLength="100" />
+              <path class="energy-core" d={p.d} pathLength="100" />
+              <path class="energy-hot" d={p.d} pathLength="100" />
+            </g>
+          ))
+        }
+      </svg>
     </div>
     <!-- Escurece o lado do texto e funde a base da foto com a faixa de especialidades. -->
     <div
@@ -103,4 +141,82 @@ import { whatsappLink } from '../data/site'
     </div>
   </div>
 </section>
+
+<style>
+  .hero-energy {
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+
+  .hero-energy path {
+    fill: none;
+    stroke: var(--c);
+    stroke-linecap: round;
+    /* Um traço curto (18% do caminho) seguido de um vão bem maior que o caminho. */
+    stroke-dasharray: 18 300;
+    stroke-dashoffset: 18;
+    animation: energy-run var(--d) cubic-bezier(0.45, 0, 0.25, 1) var(--delay) infinite;
+  }
+
+  .energy-glow {
+    stroke-width: 16;
+    filter: blur(8px);
+  }
+
+  .energy-core {
+    stroke-width: 4;
+    filter: drop-shadow(0 0 4px var(--c));
+  }
+
+  /* Núcleo claro no centro do pulso, como num feixe de luz. */
+  .hero-energy .energy-hot {
+    stroke: #eafff7;
+    stroke-width: 1.4;
+  }
+
+  /* O pulso atravessa o caminho em 65% do ciclo e descansa no resto. */
+  @keyframes energy-run {
+    0% {
+      stroke-dashoffset: 18;
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    55% {
+      opacity: 1;
+    }
+    65%,
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+
+  .energy-glow {
+    animation-name: energy-run-glow;
+  }
+
+  @keyframes energy-run-glow {
+    0% {
+      stroke-dashoffset: 18;
+      opacity: 0;
+    }
+    8%,
+    55% {
+      opacity: 0.75;
+    }
+    65%,
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-energy {
+      display: none;
+    }
+  }
+</style>
 
