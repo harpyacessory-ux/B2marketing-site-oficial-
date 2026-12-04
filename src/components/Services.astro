@@ -1,68 +1,402 @@
 ---
 import { Image } from 'astro:assets'
 import Icon from './Icon.astro'
-import ecosystem from '../assets/ecossistema.png'
+import funnel from '../assets/funil-servicos.webp'
 import { services } from '../data/content'
+
+/*
+  Coordenadas na imagem do funil (1774×887). Cada tubo liga um ícone ao funil;
+  os 4 primeiros serviços correspondem, na ordem, a: lupa, aperto de mão, janela e compartilhar.
+*/
+const tubes = [
+  { d: 'M395,265 C470,262 490,290 520,320 C550,355 570,380 615,382', color: '#3b9bff' },
+  { d: 'M478,548 C540,548 570,520 600,495 C620,478 640,470 665,470', color: '#2fd88f' },
+  { d: 'M1372,265 C1300,262 1270,300 1245,330 C1215,365 1190,375 1125,378', color: '#3b9bff' },
+  { d: 'M1268,548 C1210,548 1175,520 1150,500 C1125,480 1110,475 1080,472', color: '#2fd88f' },
+]
+
+const tiles = [
+  { x: 175, y: 160, w: 222, h: 192, color: '#3b9bff' },
+  { x: 262, y: 460, w: 217, h: 182, color: '#2fd88f' },
+  { x: 1370, y: 160, w: 227, h: 192, color: '#3b9bff' },
+  { x: 1266, y: 465, w: 213, h: 182, color: '#2fd88f' },
+]
+
+// Partículas caindo pelo centro do funil (x, atraso, duração).
+const particles = Array.from({ length: 16 }, (_, i) => ({
+  x: 870 + Math.sin(i * 2.3) * 26,
+  r: 3 + (i % 3),
+  delay: (i * 0.37) % 4,
+  dur: 2.6 + (i % 4) * 0.45,
+}))
+
+// Tons do quadrado de ícone de cada card, alternando azul e verde como no layout.
+const tones = ['blue', 'green', 'blue', 'green', 'green', 'blue', 'green', 'blue']
 ---
 
-<section id="servicos" class="py-20 md:py-28">
-  <div class="wrap">
-    <div class="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+<section id="servicos" class="svc relative isolate overflow-hidden py-16 md:py-20" data-svc>
+  <div class="absolute inset-0 -z-20 bg-gradient-to-b from-white via-[#f5f9fe] to-white" aria-hidden="true"></div>
+  <div class="absolute -top-24 right-0 -z-10 size-[40rem] rounded-full bg-mint/15 blur-3xl" aria-hidden="true"></div>
+  <div class="absolute bottom-0 -left-40 -z-10 size-[30rem] rounded-full bg-brand/8 blur-3xl" aria-hidden="true"></div>
+
+  <div class="wrap xl:max-w-[1440px]">
+    <div class="grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-4">
       <header>
         <p class="eyebrow">Soluções</p>
-        <h2 class="mt-4 text-3xl leading-tight font-bold md:text-[2.6rem]">
-          Serviços de marketing industrial
+        <h2
+          class="mt-5 text-[2.5rem] leading-[1.02] font-bold tracking-[-0.03em] md:text-[3.4rem] xl:text-[3.8rem]"
+        >
+          Serviços de <span class="block text-brand">marketing industrial</span>
         </h2>
-        <p class="mt-5 text-lg leading-relaxed text-ink-soft">
+        <p class="mt-6 max-w-[38rem] text-lg leading-relaxed text-ink-soft md:text-[1.2rem]">
           Oferecemos um ecossistema de ações digitais gerido por um time especializado da B2, com
           foco no planejamento estratégico definido junto com você.
         </p>
       </header>
-      <Image
-        src={ecosystem}
-        alt="Ecossistema de canais da B2: LinkedIn, Google Ads, Instagram, landing pages, e-mail e CRM levando leads ao funil de vendas"
-        widths={[640, 1000, 1400]}
-        sizes="(min-width: 1024px) 50vw, 100vw"
-        class="w-full rounded-2xl bg-navy-950"
-      />
+
+      <!-- Funil com tubos de energia, partículas e ícones que acendem junto com os cards. -->
+      <div class="svc-stage relative -mx-5 lg:mx-0" data-svc-stage>
+        <Image
+          src={funnel}
+          alt="Funil de vidro azul e verde recebendo leads de busca, social selling, sites e CRM"
+          widths={[640, 1000, funnel.width]}
+          sizes="(min-width: 64rem) 55vw, 100vw"
+          class="w-full"
+        />
+        <svg class="svc-fx absolute inset-0 size-full" viewBox="0 0 1774 887" aria-hidden="true">
+          {
+            tiles.map((t, i) => (
+              <rect
+                class={`tile-glow tile-glow-${i}`}
+                x={t.x}
+                y={t.y}
+                width={t.w}
+                height={t.h}
+                rx="34"
+                style={`--c:${t.color}`}
+              />
+            ))
+          }
+          {
+            tubes.map((t, i) => (
+              <g class={`tube tube-${i}`} style={`--c:${t.color};--delay:${i * 0.9}s`}>
+                <path class="tube-glow" d={t.d} pathLength="100" />
+                <path class="tube-core" d={t.d} pathLength="100" />
+              </g>
+            ))
+          }
+          {
+            particles.map((p) => (
+              <circle
+                class="particle"
+                cx={p.x}
+                cy="160"
+                r={p.r}
+                style={`--delay:${p.delay}s;--dur:${p.dur}s`}
+              />
+            ))
+          }
+        </svg>
+      </div>
     </div>
 
-    <ul class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:mt-6 xl:grid-cols-4">
       {
-        services.map((service) => (
-          <li class="flex flex-col rounded-2xl border border-line bg-white p-6 transition-[border-color,box-shadow] hover:border-brand/40 hover:shadow-[0_18px_40px_-24px_rgb(10_108_255/0.45)]">
-            <span class="flex size-11 items-center justify-center rounded-xl bg-navy-950 text-mint shadow-[0_0_18px_-6px_rgb(16_196_138/0.9)]">
-              <Icon name={service.icon} class="size-5.5" />
-            </span>
-            <h3 class="mt-5 text-lg leading-snug font-bold">{service.title}</h3>
-            <p class="mt-2.5 text-[0.95rem] leading-relaxed text-ink-soft">{service.text}</p>
-            <div class="mt-auto pt-5">
-              <dl class="space-y-3 border-t border-line pt-4 text-sm">
-                <div>
-                  <dt class="font-bold tracking-wider text-brand uppercase">Escopo</dt>
-                  <dd class="mt-1 leading-relaxed">{service.scope}</dd>
+        services.map((service, i) => {
+          const green = tones[i] === 'green'
+          return (
+            <li
+              class="svc-card relative flex flex-col rounded-3xl border border-line bg-white p-6 md:p-7"
+              data-tile={i < 4 ? i : undefined}
+              style={`--i:${i}`}
+            >
+              <div class="flex items-center gap-4">
+                <span
+                  class:list={[
+                    'svc-icon grid size-16 shrink-0 place-items-center rounded-2xl',
+                    green
+                      ? 'bg-gradient-to-br from-[#e3fbef] to-[#c9f3df] text-green-deep'
+                      : 'bg-gradient-to-br from-[#e6f1ff] to-[#cfe3ff] text-brand',
+                  ]}
+                >
+                  <Icon name={service.icon} class="size-8" strokeWidth={1.7} />
+                </span>
+                <h3 class="text-[1.3rem] leading-tight font-bold xl:text-[1.4rem]">{service.title}</h3>
+              </div>
+
+              <p class="mt-5 text-[1rem] leading-relaxed text-ink-soft">{service.text}</p>
+
+              <div class="mt-auto pt-5">
+                <div class="border-t border-line pt-4">
+                  <p class="text-sm font-bold tracking-wider text-brand uppercase">Escopo</p>
+                  <p class="mt-1 text-[0.95rem] leading-relaxed text-ink">{service.scope}</p>
                 </div>
-                <div>
-                  <dt class="font-bold tracking-wider text-green-deep uppercase">Objetivo</dt>
-                  <dd class="mt-1 leading-relaxed font-semibold">{service.goal}</dd>
+                <div class="svc-goal mt-4 rounded-2xl bg-gradient-to-br from-[#eafaf2] to-[#f3fcf8] p-4">
+                  <p class="text-sm font-bold tracking-wider text-green-deep uppercase">Objetivo</p>
+                  <p class="mt-1 text-[1rem] leading-snug font-bold text-ink">{service.goal}</p>
                 </div>
-              </dl>
-            </div>
-          </li>
-        ))
+              </div>
+            </li>
+          )
+        })
       }
     </ul>
 
     <div
-      class="mt-10 flex flex-col gap-5 rounded-2xl bg-surface p-7 md:flex-row md:items-center md:justify-between"
+      class="svc-band mt-10 flex flex-col gap-5 rounded-3xl border border-line bg-white/80 p-7 backdrop-blur-sm md:flex-row md:items-center md:justify-between"
     >
-      <p class="text-lg font-semibold">
+      <p class="text-lg font-semibold md:text-xl">
         Todo escopo é montado a partir do diagnóstico da sua empresa.
       </p>
-      <a href="#contato" class="btn btn-primary shrink-0" data-cta="servicos-diagnostico">
+      <a
+        href="#contato"
+        class="svc-cta btn btn-primary min-h-[3.4rem] shrink-0 rounded-xl px-7 text-[1.05rem]"
+        data-cta="servicos-diagnostico"
+      >
         Conversar com a B2
-        <Icon name="arrow" class="size-4.5" strokeWidth={2.25} />
+        <Icon name="arrow" class="cta-arrow size-5" strokeWidth={2.25} />
       </a>
     </div>
   </div>
 </section>
+
+<script>
+  // Liga cada card ao ícone correspondente no funil e anima a entrada dos cards ao rolar.
+  document.querySelectorAll<HTMLElement>('[data-svc]').forEach((section) => {
+    const stage = section.querySelector<HTMLElement>('[data-svc-stage]')
+    section.querySelectorAll<HTMLElement>('[data-tile]').forEach((card) => {
+      card.addEventListener('mouseenter', () => stage?.setAttribute('data-active', card.dataset.tile!))
+      card.addEventListener('mouseleave', () => stage?.removeAttribute('data-active'))
+    })
+
+    const show = () => section.classList.add('is-visible')
+    if (!('IntersectionObserver' in window)) return show()
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          show()
+          io.disconnect()
+        }
+      },
+      { threshold: 0.12 },
+    )
+    io.observe(section)
+  })
+</script>
+
+<style>
+  /* A imagem do funil se funde ao fundo claro nas bordas. */
+  .svc-stage {
+    mask-image:
+      linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
+      linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent);
+    mask-composite: intersect;
+  }
+
+  .svc-fx {
+    pointer-events: none;
+  }
+
+  /* ---------- Tubos de energia ---------- */
+
+  .tube path {
+    fill: none;
+    stroke: var(--c);
+    stroke-linecap: round;
+    stroke-dasharray: 22 300;
+    stroke-dashoffset: 22;
+    animation: tube-run 2.8s cubic-bezier(0.45, 0, 0.25, 1) var(--delay) infinite;
+  }
+
+  .tube-glow {
+    stroke-width: 26;
+    filter: blur(9px);
+    opacity: 0.8;
+  }
+
+  .tube-core {
+    stroke-width: 8;
+    filter: drop-shadow(0 0 6px var(--c));
+  }
+
+  @keyframes tube-run {
+    0% {
+      stroke-dashoffset: 22;
+      opacity: 0;
+    }
+    10%,
+    70% {
+      opacity: 1;
+    }
+    85%,
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Partículas caindo no funil ---------- */
+
+  .particle {
+    fill: #fff;
+    filter: drop-shadow(0 0 6px #7fe9ff);
+    opacity: 0;
+    animation: particle-fall var(--dur) linear var(--delay) infinite;
+  }
+
+  @keyframes particle-fall {
+    0% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.95;
+    }
+    80% {
+      opacity: 0.8;
+    }
+    100% {
+      transform: translateY(520px);
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Ícone do funil aceso pelo card ---------- */
+
+  .tile-glow {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 6;
+    opacity: 0;
+    filter: drop-shadow(0 0 14px var(--c)) drop-shadow(0 0 28px var(--c));
+    transition: opacity 0.35s;
+  }
+
+  .svc-stage[data-active='0'] .tile-glow-0,
+  .svc-stage[data-active='1'] .tile-glow-1,
+  .svc-stage[data-active='2'] .tile-glow-2,
+  .svc-stage[data-active='3'] .tile-glow-3 {
+    opacity: 1;
+    animation: tile-pulse 1.4s ease-in-out infinite;
+  }
+
+  /* O tubo do ícone ativo acelera. */
+  .svc-stage[data-active='0'] .tube-0 path,
+  .svc-stage[data-active='1'] .tube-1 path,
+  .svc-stage[data-active='2'] .tube-2 path,
+  .svc-stage[data-active='3'] .tube-3 path {
+    animation-duration: 1.2s;
+    animation-delay: 0s;
+  }
+
+  @keyframes tile-pulse {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  /* ---------- Cards ---------- */
+
+  .svc-card {
+    box-shadow: 0 22px 46px -34px rgb(11 23 41 / 0.35);
+    transition:
+      transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 0.3s,
+      box-shadow 0.4s,
+      opacity 0.7s;
+  }
+
+  .svc-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--color-brand);
+    box-shadow:
+      0 0 0 1px var(--color-brand),
+      0 30px 56px -30px rgb(10 108 255 / 0.5);
+  }
+
+  .svc-icon {
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .svc-card:hover .svc-icon {
+    transform: scale(1.08) rotate(-5deg);
+  }
+
+  .svc-goal {
+    transition: background 0.3s;
+  }
+
+  .svc-card:hover .svc-goal {
+    background: linear-gradient(135deg, #d9f6e8, #eafaf2);
+  }
+
+  /* ---------- Botão ---------- */
+
+  .svc-cta {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 14px 30px -12px rgb(10 108 255 / 0.75);
+  }
+
+  .svc-cta::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.3) 50%, transparent 65%);
+    transform: translateX(-100%);
+  }
+
+  .svc-cta:hover {
+    transform: translateY(-2px);
+  }
+
+  .svc-cta:hover::after {
+    transform: translateX(100%);
+    transition: transform 0.8s ease;
+  }
+
+  .svc-cta :global(.cta-arrow) {
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .svc-cta:hover :global(.cta-arrow) {
+    transform: translateX(4px);
+  }
+
+  /* ---------- Entrada ao rolar (só com JavaScript ativo) ---------- */
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .svc-card {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+
+    .is-visible .svc-card {
+      opacity: 1;
+      transform: none;
+      transition-delay: calc(var(--i) * 0.07s);
+    }
+
+    .is-visible .svc-card:hover {
+      transform: translateY(-6px);
+      transition-delay: 0s;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tube path,
+    .particle,
+    .tile-glow {
+      animation: none !important;
+    }
+
+    .tube path,
+    .particle {
+      opacity: 0;
+    }
+  }
+</style>

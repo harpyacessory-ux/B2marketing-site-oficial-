@@ -159,14 +159,14 @@ export const services: {
     goal: 'Abrir conversas qualificadas e reuniões técnicas.',
   },
   {
-    icon: 'layout',
+    icon: 'browser',
     title: 'Web, landing pages e tracking',
     text: 'Sites, landing pages e ferramentas de tracking conectados para apresentar soluções e acompanhar a jornada dos leads.',
     scope: 'LPs técnicas, integrações, eventos de conversão, tracking e BI.',
     goal: 'Mensurar e escalar o que funciona.',
   },
   {
-    icon: 'workflow',
+    icon: 'share',
     title: 'RD Station CRM + Marketing',
     text: 'Estruturação do funil para organizar dados, automações e rotina comercial.',
     scope: 'Implantação, treinamento, segmentação, nutrição e suporte operacional.',
