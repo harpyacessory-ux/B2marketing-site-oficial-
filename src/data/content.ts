@@ -19,21 +19,27 @@ export const hero = {
 // 2. O que é marketing industrial + pilares
 export const definition = {
   title: 'O que é marketing industrial?',
+  titleLead: 'O que é',
+  titleHighlight: 'marketing industrial?',
+  // Os trechos em <strong> aparecem em negrito na página.
   paragraphs: [
-    'É o marketing feito para quem vende produtos e serviços técnicos para outras empresas: máquinas, equipamentos, componentes, insumos e serviços industriais. A compra passa por engenharia, manutenção, suprimentos e diretoria, leva semanas ou meses e depende de especificação técnica.',
-    'Por isso, o marketing industrial não mede sucesso em curtidas. Ele existe para gerar leads qualificados, abrir reuniões e visitas comerciais e posicionar a empresa como referência técnica no digital.',
+    'É o marketing feito para quem vende <strong>produtos e serviços técnicos para outras empresas</strong>: máquinas, equipamentos, componentes, insumos e serviços industriais. A compra passa por engenharia, manutenção, suprimentos e diretoria, leva semanas ou meses e depende de especificação técnica.',
+    'Por isso, o marketing industrial não mede sucesso em curtidas. Ele existe para <strong>gerar leads qualificados, abrir reuniões e visitas comerciais</strong> e <strong>posicionar a empresa como referência técnica</strong> no digital.',
   ],
   pillars: [
     {
       title: 'Atrair',
+      icon: 'megaphone',
       text: 'Campanhas e conteúdo técnico que chegam às personas certas do mercado industrial.',
     },
     {
       title: 'Converter',
+      icon: 'browserClick',
       text: 'Landing pages e abordagem consultiva que transformam interesse em reuniões comerciais.',
     },
     {
       title: 'Vender',
+      icon: 'handshake',
       text: 'CRM integrado para o comercial acompanhar cada oportunidade até o fechamento.',
     },
   ],
