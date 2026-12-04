@@ -1,35 +1,73 @@
 ---
 import { Image } from 'astro:assets'
+import motor from '../assets/motor-negocios.webp'
 import { clients } from '../data/clients'
 import { purpose } from '../data/content'
+
+/*
+  Cabos de luz que saem do motor e chegam aos ícones (coordenadas da imagem original,
+  2172×724; o recorte usado começa em x=1175, por isso o viewBox é "1175 0 997 724").
+*/
+const cables = [
+  { d: 'M1650,225 C1700,222 1730,200 1765,165 C1790,140 1815,133 1846,133', color: '#3fd6ff', delay: 0 },
+  { d: 'M1980,135 C2030,140 2075,175 2088,225 C2095,255 2088,265 2080,268', color: '#3ee6a8', delay: 1.1 },
+  { d: 'M1560,462 C1650,455 1740,446 1800,425 C1850,407 1880,375 1946,328', color: '#3ee6a8', delay: 0.5 },
+  { d: 'M1757,443 C1790,452 1820,465 1845,475 C1865,485 1880,490 1895,492', color: '#3ee6a8', delay: 1.6 },
+]
 ---
 
-<section id="clientes" class="py-20 md:py-28">
-  <div class="wrap">
-    <header class="mx-auto max-w-3xl text-center">
-      <p class="eyebrow">Propósito</p>
-      <h2 class="mt-4 text-3xl leading-tight font-bold md:text-[2.6rem]">{purpose.title}</h2>
-      <p class="mt-5 text-lg leading-relaxed text-ink-soft">{purpose.text}</p>
-    </header>
+<section id="clientes" class="clients relative isolate overflow-hidden py-16 md:py-20" data-clients>
+  <div class="absolute inset-0 -z-20 bg-gradient-to-b from-white via-[#f6fafe] to-[#f3f7fc]" aria-hidden="true"></div>
+  <div class="absolute -top-24 right-0 -z-10 size-[38rem] rounded-full bg-mint/15 blur-3xl" aria-hidden="true"></div>
 
-    <h3 class="mt-16 text-center text-sm font-bold tracking-[0.16em] text-ink-soft uppercase">
-      {purpose.clientsTitle}
-    </h3>
-    <ul class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+  <div class="wrap xl:max-w-[1440px]">
+    <div class="grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-4">
+      <header>
+        <p class="eyebrow">Propósito</p>
+        <h2
+          class="mt-5 text-[2.4rem] leading-[1.03] font-bold tracking-[-0.03em] md:text-[3rem] xl:text-[3.4rem]"
+        >
+          O motor que transforma
+          <span class="purpose-gradient block">marketing em negócios</span>
+        </h2>
+        <p class="mt-6 max-w-[42rem] text-lg leading-relaxed text-ink-soft md:text-[1.25rem]">{purpose.text}</p>
+      </header>
+
+      <!-- Motor com os cabos de energia chegando aos ícones. -->
+      <div class="motor relative -mx-5 lg:mx-0" aria-hidden="true">
+        <Image src={motor} alt="" widths={[600, motor.width]} sizes="(min-width: 64rem) 45vw, 100vw" class="w-full" />
+        <svg class="motor-fx absolute inset-0 size-full" viewBox="1175 0 997 724">
+          <circle class="motor-core" cx="1465" cy="358" r="70" />
+          {
+            cables.map((c) => (
+              <path class="cable-pulse" d={c.d} pathLength="100" style={`--c:${c.color};--delay:${c.delay}s`} />
+            ))
+          }
+        </svg>
+      </div>
+    </div>
+
+    <div class="mt-12 flex items-center justify-center gap-5 md:mt-14 md:gap-8">
+      <span class="h-px w-16 bg-gradient-to-r from-transparent to-mist/70 md:w-32" aria-hidden="true"></span>
+      <h3 class="text-center text-sm font-semibold tracking-[0.28em] text-ink-soft uppercase md:text-base">
+        {purpose.clientsTitle}
+      </h3>
+      <span class="h-px w-16 bg-gradient-to-l from-transparent to-mist/70 md:w-32" aria-hidden="true"></span>
+    </div>
+
+    <ul class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-6">
       {
-        clients.map((client) => (
+        clients.map((client, i) => (
           <li
-            class:list={[
-              'flex h-24 items-center justify-center rounded-xl border p-4',
-              client.dark ? 'border-navy-950 bg-navy-950' : 'border-line bg-white',
-            ]}
+            class:list={['logo-card relative flex h-24 items-center justify-center overflow-hidden rounded-2xl p-5 md:h-32', client.dark && 'is-dark']}
+            style={`--i:${i}`}
           >
             <Image
               src={client.logo}
               alt={client.name}
-              width={200}
+              width={220}
               densities={[1, 2]}
-              class="max-h-14 w-auto max-w-full object-contain"
+              class="logo-img relative max-h-16 w-auto max-w-full object-contain md:max-h-[4.5rem]"
             />
           </li>
         ))
@@ -37,3 +75,182 @@ import { purpose } from '../data/content'
     </ul>
   </div>
 </section>
+
+<script>
+  // Os logos entram um a um quando a lista aparece na tela.
+  document.querySelectorAll<HTMLElement>('[data-clients]').forEach((section) => {
+    const show = () => section.classList.add('is-visible')
+    if (!('IntersectionObserver' in window)) return show()
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          show()
+          io.disconnect()
+        }
+      },
+      { threshold: 0, rootMargin: '0px 0px -15% 0px' },
+    )
+    io.observe(section)
+  })
+</script>
+
+<style>
+  /* Degradê azul → verde-escuro do título, para fundo claro. */
+  .purpose-gradient {
+    background-image: linear-gradient(90deg, var(--color-brand) 0%, #0f8fb8 50%, #12a86f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.08em;
+  }
+
+  /* ---------- Motor ---------- */
+
+  .motor {
+    mask-image:
+      linear-gradient(to right, transparent, #000 10%, #000 86%, transparent),
+      linear-gradient(to bottom, transparent, #000 12%, #000 84%, transparent);
+    mask-composite: intersect;
+  }
+
+  .motor-fx {
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .cable-pulse {
+    fill: none;
+    stroke: #f2fffb;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 16 300;
+    stroke-dashoffset: 16;
+    filter: drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 14px var(--c));
+    animation: cable-run 2.4s cubic-bezier(0.45, 0, 0.25, 1) var(--delay) infinite;
+  }
+
+  @keyframes cable-run {
+    0% {
+      stroke-dashoffset: 16;
+      opacity: 0;
+    }
+    10%,
+    75% {
+      opacity: 1;
+    }
+    88%,
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+
+  /* Núcleo verde do motor "respirando". */
+  .motor-core {
+    fill: rgb(62 230 168 / 0.55);
+    filter: blur(22px);
+    mix-blend-mode: screen;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: core 2.6s ease-in-out infinite;
+  }
+
+  @keyframes core {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: scale(0.85);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.25);
+    }
+  }
+
+  /* ---------- Logos ---------- */
+
+  .logo-card {
+    background: #fff;
+    box-shadow:
+      0 0 0 1px #dfe7f1,
+      0 14px 30px -22px rgb(11 23 41 / 0.35);
+    transition:
+      transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.4s,
+      opacity 0.6s,
+      translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .logo-card.is-dark {
+    background: var(--color-navy-950);
+    box-shadow:
+      0 0 0 1px var(--color-navy-950),
+      0 14px 30px -18px rgb(11 23 41 / 0.6);
+  }
+
+  /* Brilho que passa pelos cards em sequência, como uma varredura. */
+  .logo-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, rgb(79 182 255 / 0.18) 48%, rgb(62 230 168 / 0.18) 52%, transparent 65%);
+    transform: translateX(-120%);
+    animation: logo-sweep 9s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.35s);
+    pointer-events: none;
+  }
+
+  @keyframes logo-sweep {
+    0%,
+    8% {
+      transform: translateX(-120%);
+    }
+    20%,
+    100% {
+      transform: translateX(120%);
+    }
+  }
+
+  .logo-img {
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .logo-card:hover {
+    transform: translateY(-5px);
+    box-shadow:
+      0 0 0 2px #22c3b4,
+      0 22px 40px -20px rgb(10 108 255 / 0.45);
+  }
+
+  .logo-card:hover .logo-img {
+    transform: scale(1.07);
+  }
+
+  /* ---------- Entrada ao rolar ---------- */
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .logo-card {
+      opacity: 0;
+      translate: 0 18px;
+    }
+
+    .is-visible .logo-card {
+      opacity: 1;
+      translate: 0 0;
+      transition-delay: 0s, 0s, calc(var(--i) * 0.05s), calc(var(--i) * 0.05s);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cable-pulse,
+    .motor-core,
+    .logo-card::after {
+      animation: none;
+    }
+
+    .cable-pulse,
+    .logo-card::after {
+      opacity: 0;
+    }
+  }
+</style>
