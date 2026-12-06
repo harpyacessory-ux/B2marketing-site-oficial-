@@ -209,3 +209,28 @@
     }
   }
 }
+
+/*
+  Seções como blocos de cantos arredondados: as divisões entre uma seção e outra
+  ficam curvas em vez de retas. O topo do site (hero) só arredonda embaixo e o
+  rodapé só em cima.
+*/
+:root {
+  --section-radius: clamp(1.5rem, 3.2vw, 3.25rem);
+}
+
+main > section,
+body > footer {
+  border-radius: var(--section-radius);
+  overflow: clip;
+}
+
+main > section:first-child {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+body > footer {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
