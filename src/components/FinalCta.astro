@@ -10,11 +10,12 @@ const bullseye = { cx: 845, cy: 440 }
 ---
 
 <!-- Texto mantido igual a `finalCta` (content.ts), com os destaques em degradê. -->
-<section class="bg-white py-14 md:py-20">
-  <div class="wrap xl:max-w-[1440px]">
-    <div class="cta-banner relative isolate overflow-hidden rounded-[1.75rem] text-white md:rounded-[2rem]">
+<!-- Banner de ponta a ponta: ocupa a faixa inteira da página. -->
+<section class="cta-banner relative isolate overflow-hidden text-white">
+  <div>
+    <div>
       <!-- Alvo de vidro à direita, fundido ao fundo escuro. -->
-      <div class="cta-art absolute inset-y-0 right-0 -z-10 hidden w-[58%] md:block" aria-hidden="true">
+      <div class="cta-art absolute inset-y-0 right-0 -z-10 hidden w-[55%] md:block xl:w-[50%]" aria-hidden="true">
         <Image
           src={target}
           alt=""
@@ -48,9 +49,10 @@ const bullseye = { cx: 845, cy: 440 }
         </svg>
       </div>
 
-      <div class="relative px-7 py-12 md:w-[66%] md:px-12 md:py-16 lg:px-16 lg:py-20">
+      <div class="wrap relative py-14 md:py-20 lg:py-24 xl:max-w-[1440px]">
+        <div class="md:w-[60%] xl:w-[55%]">
         <h2
-          class="text-[2rem] leading-[1.08] font-bold tracking-[-0.03em] md:text-[2.4rem] xl:text-[2.9rem]"
+          class="text-[2rem] leading-[1.08] font-bold tracking-[-0.03em] md:text-[2.6rem] xl:text-[3.3rem]"
         >
           Pronto para estruturar sua <span class="cta-grad-1">demanda B2B</span> com um{' '}
           <span class="cta-grad-2">método comprovado?</span>
@@ -76,6 +78,7 @@ const bullseye = { cx: 845, cy: 440 }
             <Icon name="message" class="size-5" strokeWidth={2} />
           </a>
         </div>
+        </div>
       </div>
     </div>
   </div>
@@ -88,23 +91,17 @@ const bullseye = { cx: 845, cy: 440 }
     background:
       radial-gradient(ellipse 35% 70% at 0% 40%, rgb(10 108 255 / 0.55), transparent 70%),
       linear-gradient(100deg, #0a2a72 0%, #071a3d 30%, #061632 62%, #072e25 100%);
-    box-shadow:
-      0 0 0 2px transparent,
-      0 34px 70px -30px rgb(10 30 80 / 0.7);
   }
 
-  /* Borda em degradê azul → ciano → verde. */
+  /* Linha em degradê azul → ciano → verde no topo do banner. */
   .cta-banner::before {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: 0 0 auto;
     z-index: 2;
-    padding: 2px;
-    border-radius: inherit;
+    height: 3px;
     background: linear-gradient(90deg, #2b7bff, #22d3e5 50%, #3ee68a);
-    mask:
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
+    box-shadow: 0 0 14px rgb(34 211 229 / 0.6);
     pointer-events: none;
   }
 
