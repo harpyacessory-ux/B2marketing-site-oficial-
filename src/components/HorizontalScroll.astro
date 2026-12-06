@@ -1,0 +1,176 @@
+---
+/*
+  Rolagem horizontal travada: as seções colocadas aqui dentro ficam lado a lado.
+  Quando o bloco chega ao topo da tela ele trava, o scroll do mouse empurra as seções
+  para a esquerda e, depois da última, a página volta a rolar normalmente.
+
+  Só liga no desktop (≥ 1024px), sem "reduzir movimento" e quando todas as seções
+  cabem inteiras na altura da tela; senão as seções ficam empilhadas como sempre.
+*/
+---
+
+<div class="hscroll" data-hscroll>
+  <div class="hscroll-sticky">
+    <div class="hscroll-track" data-hscroll-track>
+      <slot />
+    </div>
+    <span class="hscroll-progress" aria-hidden="true"><span data-hscroll-bar></span></span>
+  </div>
+</div>
+
+<script>
+  const query = window.matchMedia('(min-width: 64rem) and (prefers-reduced-motion: no-preference)')
+
+  document.querySelectorAll<HTMLElement>('[data-hscroll]').forEach((wrapper) => {
+    const track = wrapper.querySelector<HTMLElement>('[data-hscroll-track]')!
+    const bar = wrapper.querySelector<HTMLElement>('[data-hscroll-bar]')!
+    const panels = [...track.querySelectorAll<HTMLElement>(':scope > section')]
+
+    let active = false
+    let distance = 0 // quanto a faixa anda para a esquerda, em px
+    let current = 0 // posição atual (suavizada)
+    let target = 0 // posição pedida pelo scroll
+    let frame = 0
+
+    const render = () => {
+      // Aproxima suavemente da posição pedida (um leve "atraso", como o scrub do GSAP).
+      current += (target - current) * 0.12
+      if (Math.abs(target - current) < 0.3) current = target
+      track.style.transform = `translate3d(${-current}px, 0, 0)`
+      bar.style.transform = `scaleX(${distance ? current / distance : 0})`
+      frame = current === target ? 0 : requestAnimationFrame(render)
+    }
+
+    const onScroll = () => {
+      if (!active) return
+      const top = wrapper.getBoundingClientRect().top
+      target = Math.min(distance, Math.max(0, -top))
+      if (!frame) frame = requestAnimationFrame(render)
+    }
+
+    const setup = () => {
+      cancelAnimationFrame(frame)
+      frame = 0
+      wrapper.classList.remove('is-active')
+      wrapper.style.height = ''
+      track.style.transform = ''
+      active = false
+      if (!query.matches) return
+
+      // Liga o modo horizontal. Se uma seção passar da altura da tela, o conteúdo é
+      // reduzido um pouco para caber inteiro; se precisar reduzir demais, desiste.
+      wrapper.classList.add('is-active')
+      const fits = panels.every((panel) => {
+        const inner = panel.querySelector<HTMLElement>(':scope > .wrap')
+        if (inner) inner.style.transform = ''
+        // Altura real do conteúdo + espaçamento da seção (o scrollHeight não conta o
+        // que transborda para cima quando o conteúdo está centralizado).
+        const pad = getComputedStyle(panel)
+        const height = inner
+          ? inner.offsetHeight + parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom)
+          : panel.scrollHeight
+        if (height <= window.innerHeight) return true
+        const scale = (window.innerHeight * 0.97) / height
+        if (scale < 0.7 || !inner) return false
+        inner.style.transform = `scale(${scale.toFixed(3)})`
+        return true
+      })
+      if (!fits) {
+        wrapper.classList.remove('is-active')
+        panels.forEach((panel) => panel.querySelector<HTMLElement>(':scope > .wrap')?.style.removeProperty('transform'))
+        return
+      }
+
+      distance = track.scrollWidth - track.clientWidth
+      // Altura extra = o quanto a faixa precisa andar; assim 1px de scroll = 1px de deslocamento.
+      wrapper.style.height = `${window.innerHeight + distance}px`
+      active = true
+      target = current = Math.min(distance, Math.max(0, -wrapper.getBoundingClientRect().top))
+      render()
+    }
+
+    let resizeTimer: number | undefined
+    const onResize = () => {
+      clearTimeout(resizeTimer)
+      resizeTimer = window.setTimeout(setup, 150)
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize)
+    query.addEventListener('change', setup)
+    // Espera as imagens para medir as alturas certas.
+    if (document.readyState === 'complete') setup()
+    else window.addEventListener('load', setup, { once: true })
+    setup()
+  })
+</script>
+
+<style>
+  .hscroll {
+    position: relative;
+  }
+
+  .hscroll.is-active .hscroll-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .hscroll.is-active .hscroll-track {
+    display: flex;
+    height: 100%;
+    will-change: transform;
+  }
+
+  /* Cada seção vira um painel do tamanho da tela, com o conteúdo centralizado. */
+  .hscroll.is-active .hscroll-track > :global(section) {
+    display: flex;
+    flex: 0 0 100%;
+    align-items: center;
+    height: 100%;
+    border-radius: 0;
+    padding-block: 2rem;
+  }
+
+  /* No modo horizontal a ilustração do comparativo fica menor, para tudo caber na tela. */
+  .hscroll.is-active :global(.cmp-scene) {
+    max-width: 30rem;
+    justify-self: end;
+  }
+
+  .hscroll.is-active .hscroll-track > :global(section) > :global(.wrap) {
+    width: 100%;
+    transform-origin: center;
+  }
+
+  /* Empilhadas (celular ou sem espaço), cada seção mantém os cantos arredondados. */
+  .hscroll:not(.is-active) .hscroll-track > :global(section) {
+    border-radius: var(--section-radius);
+    overflow: clip;
+  }
+
+  /* Barrinha de progresso do deslocamento lateral. */
+  .hscroll-progress {
+    display: none;
+  }
+
+  .hscroll.is-active .hscroll-progress {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    height: 4px;
+    background: rgb(10 108 255 / 0.12);
+  }
+
+  .hscroll-progress > span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-brand), #22d39a);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+</style>

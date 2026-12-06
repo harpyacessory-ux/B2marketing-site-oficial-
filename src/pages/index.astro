@@ -15,6 +15,7 @@ import Faq from '../components/Faq.astro'
 import FinalCta from '../components/FinalCta.astro'
 import Footer from '../components/Footer.astro'
 import WhatsAppFloat from '../components/WhatsAppFloat.astro'
+import HorizontalScroll from '../components/HorizontalScroll.astro'
 ---
 
 <Layout>
@@ -26,8 +27,11 @@ import WhatsAppFloat from '../components/WhatsAppFloat.astro'
     <Segments />
     <Services />
     <Method />
-    <Comparison />
-    <Difference />
+    <!-- Comparativo e B2B lado a lado: a página trava e o scroll os passa para o lado. -->
+    <HorizontalScroll>
+      <Comparison />
+      <Difference />
+    </HorizontalScroll>
     <Clients />
     <Contact />
     <Faq />

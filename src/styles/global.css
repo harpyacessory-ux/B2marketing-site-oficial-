@@ -220,6 +220,7 @@
 }
 
 main > section,
+main > .hscroll,
 body > footer {
   border-radius: var(--section-radius);
   overflow: clip;
